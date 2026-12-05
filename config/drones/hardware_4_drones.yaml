@@ -1,0 +1,10 @@
+# Four physical Pluto 1.2 drones, ArUco IDs 0-3, in station mode on a shared router.
+# Replace each host with that drone's IP (MSP over TCP port 23 on the drone's ESP bridge).
+# The ArUco marker ID on each drone must equal its `id` (see ceiling_runcam5_hardware.yaml marker_ids).
+#   ros2 launch pluto_rc_interface drones.launch.py config:=<this file> camera_pose:=true ...
+use_sim_time: false
+drones:
+  - {id: 0, host: 192.168.0.101, port: 23}
+  - {id: 1, host: 192.168.0.102, port: 23}
+  - {id: 2, host: 192.168.0.103, port: 23}
+  - {id: 3, host: 192.168.0.104, port: 23}

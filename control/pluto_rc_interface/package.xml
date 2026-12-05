@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>pluto_rc_interface</name>
+  <version>0.1.0</version>
+  <description>Drone manager (arm/take-off/land/disarm), position controller and pose-source interface for Pluto 1.2.
+    Talks MSP over TCP to a simulated (magis_sitl) or physical drone. Hardware-facing: no Gazebo dependency.</description>
+  <maintainer email="team5624@example.com">Team 5624</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>custom_msgs</exec_depend>
+  <exec_depend>pluto_interfaces</exec_depend>
+  <exec_depend>pluto_msp</exec_depend>
+  <exec_depend>pluto_aruco</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- pluto_gcs_gui -->
+  <exec_depend>python3-pyqt5</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

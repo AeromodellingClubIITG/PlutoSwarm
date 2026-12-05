@@ -1,0 +1,225 @@
+--- a/src/main/drivers/ranging_vl53l0x.h
++++ b/src/main/drivers/ranging_vl53l0x.h
+@@ -46,6 +46,8 @@
+ void getRange ( void );
+ bool isTofDataNew ( void );
+ bool isOutofRange ( void );
++uint16_t plutoTofRangeMm ( void );
++uint32_t plutoTofSampleSequence ( void );
+ 
+ extern VL53L0X_Error Global_Status;
+ extern VL53L0X_RangingMeasurementData_t RangingMeasurementData;
+--- a/src/main/drivers/ranging_vl53l0x.cpp
++++ b/src/main/drivers/ranging_vl53l0x.cpp
+@@ -155,78 +155,68 @@
+ 
+ }
+ 
++static uint16_t pluto_tof_raw_mm;
++static uint32_t pluto_tof_sequence;
++static uint32_t pluto_tof_sample_ms;
++
++uint16_t plutoTofRangeMm(void)
++{
++    return millis() - pluto_tof_sample_ms <= 150 ? pluto_tof_raw_mm : 0;
++}
++
++uint32_t plutoTofSampleSequence(void)
++{
++    return pluto_tof_sequence;
++}
++
+ void getRange()
+ {
+-    VL53L0X_Error Status = Global_Status;
+-    static uint8_t dataFlag = 0, SysRangeStatus = 0;
+-    static bool startNow = true;
+-
+-
+-    if(rangePoll.set(33,true)) {
+-
+-    if(Global_Status == VL53L0X_ERROR_NONE) {
+-        if(startNow) {
+-            Status = VL53L0X_StartMeasurement(&MyDevice);
+-            update_status(Status);
+-            startNow = false;
+-        }
+-    }
+-
+-//    if(Global_Status == VL53L0X_ERROR_NONE) {
+-//
+-//        if(!startNow) {
+-//            Status = VL53L0X_GetMeasurementDataReady(&MyDevice,&dataFlag);
+-//            update_status(Status);
+-//
+-//        }
+-//    }
+-
+-    if(Global_Status == VL53L0X_ERROR_NONE) {
+-//        if(dataFlag) {
+-
+-            Status = VL53L0X_GetRangingMeasurementData(&MyDevice, &RangingMeasurementData);
+-            update_status(Status);
+-            // printInt("return status#4:",Global_Status);
+-
+-//            if(RangingMeasurementData.RangeDMaxMilliMeter != 0) {
+-//                debug_range = RangingMeasurementData.RangeDMaxMilliMeter/10;
+-//            }
+-
+-            startNow = true;
+-            isTofDataNewflag = true;
+-            Range_Status = RangingMeasurementData.RangeStatus;
+-            if(RangingMeasurementData.RangeStatus == 0) {
+-
+-            	if(RangingMeasurementData.RangeMilliMeter<2000){
+-
+-              //  NewSensorRange = RangingMeasurementData.RangeMilliMeter;
+-
+-                NewSensorRange = NewSensorRange*(1-LASER_LPS)+RangingMeasurementData.RangeMilliMeter*LASER_LPS;
+-
+-                out_of_range = false;
+-
+-            	} else {
+-                    out_of_range = true;
+-				}
+-
+-            } else
+-            out_of_range = true;
+-//        }
+-    }
+-
+-    }
+-
+-
++    static bool ranging = false;
++
++    if (!rangePoll.set(5, true) || Global_Status != VL53L0X_ERROR_NONE)
++        return;
++
++    if (!ranging) {
++        ranging = VL53L0X_StartMeasurement(&MyDevice) == VL53L0X_ERROR_NONE;
++        if (!ranging)
++            pluto_tof_raw_mm = 0;
++        return;
++    }
++
++    uint8_t ready = 0;
++    if (VL53L0X_GetMeasurementDataReady(&MyDevice, &ready) != VL53L0X_ERROR_NONE) {
++        pluto_tof_raw_mm = 0;
++        ranging = false;
++        return;
++    }
++    if (!ready)
++        return;
++
++    auto status = VL53L0X_GetRangingMeasurementData(&MyDevice, &RangingMeasurementData);
++    auto clear = VL53L0X_ClearInterruptMask(&MyDevice, 0);
++    ranging = false;
++    ++pluto_tof_sequence;
++    pluto_tof_sample_ms = millis();
++    Range_Status = RangingMeasurementData.RangeStatus;
++    const uint16_t mm = RangingMeasurementData.RangeMilliMeter;
++    const bool valid = status == VL53L0X_ERROR_NONE && clear == VL53L0X_ERROR_NONE &&
++                       Range_Status == 0 && mm >= 30 && mm < 2000;
++    pluto_tof_raw_mm = valid ? mm : 0;
++    isTofDataNewflag = valid;
++    if (valid)
++        NewSensorRange = NewSensorRange && !out_of_range
++            ? NewSensorRange * (1 - LASER_LPS) + mm * LASER_LPS : mm;
++    out_of_range = !valid;
+ }
+ 
+ bool isTofDataNew(void)
+ {
+-    return isTofDataNewflag;
++    return isTofDataNewflag && plutoTofRangeMm() != 0;
+ }
+ 
+ bool isOutofRange(void)
+ {
+-    return out_of_range;
++    return plutoTofRangeMm() == 0;
+ }
+ 
+ #endif
+--- a/src/main/flight/altitudehold.cpp
++++ b/src/main/flight/altitudehold.cpp
+@@ -586,7 +586,7 @@
+   #ifdef LASER_ALT
+ void checkReading ( ) {
+   uint32_t baro_update_time;
+-  float dt;
++  float dt = 0.0f;
+   float tilt                 = 0;
+   static int32_t baro_offset = 0;
+ 
+@@ -597,22 +597,18 @@
+     filtered         = ( 0.75f * filtered ) + ( ( 1 - 0.75f ) * Baro_Height );
+     baro_last_update = baro_update_time;
+   }
+-    #ifdef LASER_TOF
+-  if ( isTofDataNew ( ) && ( ! isOutofRange ( ) ) ) {
+-    ToF_Height       = ( float ) NewSensorRange / 10.0f;
++#ifdef LASER_TOF
++  const uint16_t range_mm = plutoTofRangeMm();
++  const float tilt_deg = calculateTiltAngle ( &inclination ) / 10.0f;
++  if ( range_mm && NewSensorRange && tilt_deg < 25.0f ) {
++    ToF_Height = (float) NewSensorRange * 0.1f * cos_approx ( degreesToRadians ( tilt_deg ) );
+     isTofDataNewflag = false;
+-    tilt             = degreesToRadians ( calculateTiltAngle ( &inclination ) / 10 );
+-    if ( tilt < 25 )
+-      ToF_Height *= cos_approx ( tilt );
+-  }
+-
+-  if ( ( ToF_Height > 0 && ToF_Height < 200 ) && ( ! isOutofRange ( ) ) ) {
+-    baro_offset = filtered - ToF_Height;
++    baro_offset = Baro_Height - ToF_Height;
+     correctedWithTof ( ToF_Height );
+-  } else {
++  } else if ( dt > 0.0f ) {
+     correctedWithBaro ( Baro_Height - baro_offset, dt );
+   }
+-    #endif
++#endif
+ 
+     #ifdef LASER_TOF_L1x
+   if ( isTofDataNew_L1 ( ) && ( ! isOutofRange_L1 ( ) ) ) {
+--- a/src/main/io/serial_msp.cpp
++++ b/src/main/io/serial_msp.cpp
+@@ -1,3 +1,6 @@
++#ifdef LASER_TOF
++#include "drivers/ranging_vl53l0x.h"
++#endif
+ /*******************************************************************************
+  #  SPDX-License-Identifier: GPL-3.0-or-later                                  #
+  #  SPDX-FileCopyrightText: 2025 MechAsh (j.mechash@gmail.com)                 #
+@@ -1007,6 +1010,15 @@
+       serialize16 ( vario );
+       break;
+     case MSP_SONAR_ALTITUDE:
++#ifdef LASER_TOF
++      headSerialReply ( 8 );
++      serialize16 ( plutoTofRangeMm ( ) ); // mm, 0 when invalid or stale
++      serialize16 ( (uint16_t) (10000.0f * constrainf (
++          cos_approx ( degreesToRadians ( inclination.values.rollDeciDegrees / 10.0f ) ) *
++          cos_approx ( degreesToRadians ( inclination.values.pitchDeciDegrees / 10.0f ) ), 0.0f, 1.0f )) );
++      serialize32 ( plutoTofSampleSequence ( ) );
++      break;
++#endif
+       headSerialReply ( 4 );
+ #if defined( SONAR )
+       serialize32 ( sonarGetLatestAltitude ( ) );
+--- a/src/main/target/PRIMUS_V5/target.h
++++ b/src/main/target/PRIMUS_V5/target.h
+@@ -182,9 +182,9 @@
+ // #define PAW3903_SC18
+ 
+ 
+-// #define LASER_TOF // only to get laser height
++#define LASER_TOF // VL53L0X ranging for the demo build
+ // #define LASER_TOF_L1x // only to get laser height
+-// #define LASER_ALT // to integrate with althold
++#define LASER_ALT // use the range in onboard altitude hold
+ 
+ #define FLIGHT_STATUS_INDICATOR
+ #define ENABLE_ACROBAT

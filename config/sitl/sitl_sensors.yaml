@@ -1,0 +1,12 @@
+# magis_sitl sensor-chip model parameters ("key: value"). Defaults are compiled in
+# (platform/src/sitl_params.cpp); this file documents and overrides them.
+gyro_noise_dps: 0.015        # ICM-20948 rate noise density, deg/s/sqrt(Hz)      [DS]
+gyro_bias_dps: 0, 0, 0       #                                                    [EST]
+accel_noise_g: 0.00023       # ICM-20948 accel noise density, g/sqrt(Hz)          [DS]
+accel_bias_g: 0, 0, 0
+mag_noise_ut: 0.3            # AK09916 per-sample noise, uT                        [EST]
+mag_world_ut: 37.5, 0, -28.3 # Earth field in Gazebo world frame (+X = magnetic north), uT 
+baro_noise_pa: 1.6           # ICP-10111 normal mode                               [DS]
+baro_ground_msl_m: 55        # altitude of world z=0 above MSL
+baro_temp_c: 30
+vbat_noise_v: 0.004

@@ -1,0 +1,40 @@
+/**/drone_manager:
+  ros__parameters:
+    use_imu: true
+    imu_from_msp: true
+    baro_from_msp: true
+    split_fusion: true  # run the EKF in its own process; in-process fusion starved the MSP threads (GIL)
+    msp_timeout: 1.0  # s without MSP_STATUS before DISCONNECTED; 0.5 tripped on routine Wi-Fi stalls
+    tof.input: msp
+    # The 5 cm tag from ~2.8 m read 0.09-0.29 m on the ground: take height from ToF/firmware only.
+    camera_z: false
+    tof.mount_z: -0.020  # measure the laser origin Z relative to base_link
+    # Camera dropout handling, in three stages after the last camera pose:
+    #   0 .. pose_timeout                      fly on, using the EKF prediction (pose still valid)
+    #   .. + pose_loss_land_after              sticks neutral, firmware holds altitude
+    #   after that                             land without pose
+    # The MSP IMU no longer gates tracking; a late IMU sample only makes the EKF predict at
+    # constant velocity. Keep orbit_mission pose_loss_tolerance >= pose_loss_land_after.
+    pose_timeout: 0.3  # was 1.0 (and 0.35 before that); measure camera dropouts and retune
+    pose_loss_land_after: 0.7
+    # range: climb on the downward ToF height above the pad (firmware altitude while ToF is stale),
+    # correct XY from the camera whenever its pose is valid, switch to FLYING once the pose is valid
+    # at the top. pose: the old camera-pose take-off.
+    takeoff_mode: range
+    takeoff_xy_hold: true
+    takeoff_altitude: 0.60
+    takeoff_speed: 0.22
+    land_speed: 0.18
+    gains.kp_xy: 1.20  # sweet spot from 04:45:15 (7.9 cm XY RMS)
+    gains.kv_xy: 2.40
+    gains.ki_xy: 0.18
+    gains.v_max_xy: 0.35
+    gains.tilt_max_deg: 8.0
+    gains.kp_z: 1.20 #was 1.60 1.2 from sid 
+    gains.ki_z: 0.18 # was 0.30
+    gains.ff_z: 0.85 # was 1.00
+    gains.v_max_up: 0.40 # was0.45
+    gains.v_max_down: 0.35 # was0.40
+    ekf.accel_noise: 0.25
+    ekf.baro_noise_z: 0.18
+    tof.sigma_m: 0.035  # was 0.025

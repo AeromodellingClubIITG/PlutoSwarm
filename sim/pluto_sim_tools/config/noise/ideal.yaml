@@ -1,0 +1,16 @@
+# Ideal profile: every ADDED error off (perfect link, no biases / drift / trim, identical drones, no wind,
+# perfect camera). The sensor chips keep their datasheet white noise: the firmware's estimators are built
+# for real sensors (with exactly zero baro/IMU noise its altitude hold drifts), and that noise is physics,
+# not an injected error. This isolates controller / planner / firmware error.
+name: ideal
+wifi: {cmd_delay_ms: 0, cmd_jitter_ms: 0, tlm_delay_ms: 0, tlm_jitter_ms: 0, mac_retry_p: 0.0, mac_retry_ms: [2, 8],
+       loss: 0.0, rto_ms: 200, burst_rate_hz: 0.0, burst_ms: [0, 0]}
+imu: {gyro_noise_dps: 0.015, gyro_bias_dps_sigma: 0.0, gyro_bias_rw_dps: 0.0, accel_noise_g: 0.00023, accel_bias_rw_g: 0.0}
+trim_deg: {mean: 0.0, sigma: 0.0}
+baro: {noise_pa: 1.6, drift_rw_m: 0.0, ground_bias_m: 0.0, ground_scale_m: 0.30}
+camera: {sigma_px: 0.0, size_bias: 0.0, motion_blur_ms: 0, min_side_px: 12, max_tilt_deg: 35,
+         latency_ms: 0, latency_jitter_ms: 0, drop_p: 0.0, stamp: capture}
+motors: {gain_sigma: 0.0, tau_s: 0.0}       # tau 0 = keep pluto_physical.yaml
+hover_throttle: {sigma_rel: 0.0}
+battery: {soc_start: 0.95, soc_sigma: 0.0}
+wind: {sigma_mps2: 0.0, corr_time_s: 1.0, z_ratio: 0.3}

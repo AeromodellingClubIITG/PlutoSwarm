@@ -1,0 +1,17 @@
+2026-12-05T18:38:49 Run directory: /home/aero/.ros/pluto_gcs/runs/20261205-183849
+2026-12-05T18:38:49 Launching stack: ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183849/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183849/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183849/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+2026-12-05T18:38:49 Started stack (pid 497479), log /home/aero/.ros/pluto_gcs/runs/20261205-183849/stack.log
+2026-12-05T18:38:59 Starting mission: ros2 run pluto_swarm_planner swarm_mission_node --drone-ids 0 1 2 3 --task circle --method 2 --alt 0.60 --wave-alt 0.60 --arena-center 1.5 1.5 --arena-size 3 --ceiling 3.048 --time-scale 2 --wave-dur 15 --hold-dur 5 --wave-amp 0.2 --d-safe 0.4 --planning-clearance 0 --proximity-slack 0 --acquire-timeout 30 --geofence /home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml --require-safety --use-sim-time --wait-start
+2026-12-05T18:38:59 Started mission (pid 498094), log /home/aero/.ros/pluto_gcs/runs/20261205-183849/mission.log
+2026-12-05T18:39:04 Mission phase: ready
+2026-12-05T18:39:04 Confirming takeoff (/swarm/start)...
+2026-12-05T18:39:04 [OK] mission start: takeoff confirmed
+2026-12-05T18:39:11 Mission phase: transit
+2026-12-05T18:39:29 Mission phase: wave
+2026-12-05T18:39:44 Mission phase: land
+2026-12-05T18:39:52 Mission phase: done
+2026-12-05T18:39:52 Mission exited with code 0
+2026-12-05T18:39:52 Writing flight report for mission 2 to /home/aero/.ros/pluto_gcs/runs/20261205-183849/flight_reports/mission_002
+2026-12-05T18:39:55 Stopping stack (SIGINT to the launch process group)...
+2026-12-05T18:39:56 Stack exited with code 0
+2026-12-05T18:39:59 Flight report for mission 2: /home/aero/.ros/pluto_gcs/runs/20261205-183849/flight_reports/mission_002/report.md

@@ -1,0 +1,15 @@
+/**/drone_manager:
+  ros__parameters:
+    gains.kp_xy: 2.2
+    gains.kv_xy: 2.4
+    gains.ki_xy: 0.35
+    gains.i_max_xy: 0.8
+    gains.kp_z: 2.2
+    gains.ki_z: 0.6
+    gains.i_max_z: 0.30
+    gains.ff_xy: 1.0
+    gains.ff_z: 0.8
+    gains.v_max_xy: 0.55
+    gains.tilt_max_deg: 12.0
+    gains.v_max_up: 0.55
+    gains.v_max_down: 0.45

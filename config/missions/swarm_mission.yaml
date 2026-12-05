@@ -1,0 +1,9 @@
+# Swarm Mission Configuration
+count: 4
+method: 2           # 1: Sequential, 2: Z-Slice, 3: Snake
+task: "circle"      # "circle", "line" or "orbit_center"
+takeoff_alt: 1.0    # meters
+wave_duration: 10.0 # seconds
+wave_amplitude: 0.20 # meters
+dt: 0.05            # 20 Hz
+d_safe: 0.50        # minimum safety clearance in meters

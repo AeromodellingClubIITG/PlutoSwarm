@@ -1,0 +1,5 @@
+2026-12-05T18:38:30 Run directory: /home/aero/.ros/pluto_gcs/runs/20261205-183830
+2026-12-05T18:38:30 Launching stack: ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183830/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183830/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-183830/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+2026-12-05T18:38:30 Started stack (pid 496843), log /home/aero/.ros/pluto_gcs/runs/20261205-183830/stack.log
+2026-12-05T18:38:48 Stopping stack (SIGINT to the launch process group)...
+2026-12-05T18:38:49 Stack exited with code 0

@@ -1,0 +1,23 @@
+2026-12-05T18:40:18 Run directory: /home/aero/.ros/pluto_gcs/runs/20261205-184018
+2026-12-05T18:40:18 Launching stack: ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+2026-12-05T18:40:18 Started stack (pid 498310), log /home/aero/.ros/pluto_gcs/runs/20261205-184018/stack.log
+2026-12-05T18:40:22 Starting mission: ros2 run pluto_swarm_planner swarm_mission_node --drone-ids 0 1 2 3 --task circle_to_line --method 2 --alt 0.60 --wave-alt 0.60 --arena-center 1.5 1.5 --arena-size 3 --ceiling 3.048 --time-scale 2 --wave-dur 15 --hold-dur 5 --wave-amp 0.2 --d-safe 0.4 --planning-clearance 0 --proximity-slack 0 --acquire-timeout 30 --geofence /home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml --require-safety --use-sim-time --wait-start
+2026-12-05T18:40:22 Started mission (pid 498768), log /home/aero/.ros/pluto_gcs/runs/20261205-184018/mission.log
+2026-12-05T18:40:35 Mission phase: ready
+2026-12-05T18:40:39 WARN: stopping the stack although the mission is still running
+2026-12-05T18:40:39 Stopping stack (SIGINT to the launch process group)...
+2026-12-05T18:40:40 Stack exited with code 0
+2026-12-05T18:40:41 Launching stack: ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+2026-12-05T18:40:41 Started stack (pid 499010), log /home/aero/.ros/pluto_gcs/runs/20261205-184018/stack.log
+2026-12-05T18:40:52 Confirming takeoff (/swarm/start)...
+2026-12-05T18:40:52 [OK] mission start: takeoff confirmed
+2026-12-05T18:40:59 Mission phase: transit
+2026-12-05T18:41:17 Mission phase: wave
+2026-12-05T18:41:32 Mission phase: transit
+2026-12-05T18:41:40 Mission phase: wave
+2026-12-05T18:41:55 Mission phase: land
+2026-12-05T18:42:03 Mission phase: done
+2026-12-05T18:42:03 Mission exited with code 0
+2026-12-05T18:42:03 Writing flight report for mission 1 to /home/aero/.ros/pluto_gcs/runs/20261205-184018/flight_reports/mission_001
+2026-12-05T18:42:05 Stopping stack (SIGINT to the launch process group)...
+2026-12-05T18:42:06 Stack exited with code 0

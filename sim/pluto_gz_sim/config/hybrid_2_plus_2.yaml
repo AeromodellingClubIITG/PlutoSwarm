@@ -1,0 +1,67 @@
+world: pluto_arena
+backend: magis_sitl
+lockstep_mode: pipelined
+pose_from: camera
+random_spawn: true
+random_yaw: true
+spawn_seed: -1
+spawn_center:
+- 1.5
+- 1.5
+spawn_area:
+- 2.4
+- 2.4
+spawn_fence_inset: 0.03
+spawn_min_sep: 0.7
+spawn_max_sep: 1.5
+safety_monitor:
+  freeze_dist: 0.5
+  freeze_pred_dist: 0.42
+  critical_land_dist: 0.25
+  release_dist: 0.55
+  max_sep_dist: 1.5
+  max_sep_pred_dist: 1.8
+pose_source:
+  wall_time_stamps: true
+drone_manager:
+  use_sim_time: false
+  use_imu: true
+  rc_profile.legacy_alt_hold: true
+  msp_timeout: 1.0
+  takeoff_mode: baro
+  takeoff_altitude: 0.6
+  takeoff_speed: 0.25
+  acquire_timeout: 15.0
+  pose_loss_land_after: 3.0
+drones:
+- id: 2
+  pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+- id: 3
+  pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+- id: 1
+  pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+- id: 0
+  pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+camera_distortion: true
+aruco_markers:
+  dict: DICT_4X4_50
+  marker_size: 0.1
+  plate_size: 0.12
+camera_pose:
+  ground_calibration_frames: 0

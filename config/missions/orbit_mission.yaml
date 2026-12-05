@@ -1,0 +1,55 @@
+# Two-drone diametric orbit: every tuning knob in one place.
+#   ros2 run pluto_swarm_planner orbit_mission_node --ros-args --params-file <this file>
+# Knobs marked LIVE can be changed in flight:
+#   ros2 param set /orbit_mission_node omega 0.25
+# Write floats with a decimal point (1.0, not 1) or ROS rejects the type.
+orbit_mission_node:
+  ros__parameters:
+    # --- who and where -------------------------------------------------------------
+    drone_ids: [0, 1]            # ArUco tag ids = /pluto_N namespaces
+    altitude: 0.60               # orbit height (m)
+    center_mode: "auto"          # auto (room centre if geofence, else midpoint) | room | midpoint | fixed
+    center_x: 1.5                # used only when center_mode = fixed
+    center_y: 1.5
+    geofence: ""                 # e.g. /abs/path/src/pluto_rc_interface/config/geofence_arena.yaml
+
+    # --- circle size (collision-free) -------------------------------------------------
+    radius: 0.45                 # LIVE requested radius; drones fly 2*radius apart
+    r_min: 0.30                  # LIVE
+    r_max: 0.58                  # LIVE also capped by walls/camera (geofence) and safety_max_sep/2
+    radius_rate: 0.05            # LIVE how fast the radius may grow/shrink (m/s)
+    d_safe: 0.50                 # LIVE keep equal to safety_monitor freeze_dist
+    sep_margin: 0.08             # LIVE extra buffer; radius grows to (d_safe + margin + errA + errB)/2
+    safety_max_sep: 1.50         # LIVE keep equal to safety_monitor max_sep_dist (cohesion pull)
+
+    # --- spin --------------------------------------------------------------------------
+    omega: 0.30                  # LIVE requested spin (rad/s); 0.30 at R 0.45 = 0.135 m/s, ~21 s per lap
+    omega_accel: 0.06            # LIVE spin-up limit (rad/s^2)
+    direction: 1                 # LIVE +1 CCW, -1 CW
+    v_tan_max: 0.20              # LIVE keep below drone_manager gains.v_max_xy (0.35)
+    a_cen_max: 0.20              # LIVE
+    laps: 3.0                    # LIVE 0 = orbit until Ctrl-C
+    yaw_mode: "face_each_other"  # LIVE face_each_other | tangent | fixed
+
+    # --- tracking-error governor -------------------------------------------------------
+    err_tau: 0.6                 # LIVE low-pass on tracking error (s)
+    err_slow: 0.12               # LIVE slow the spin above this error (m)
+    err_stop: 0.30               # LIVE stop the spin at this error (m)
+    err_abort_s: 3.0             # LIVE land if error > err_stop this long (s)
+
+    # --- getting to the circle ---------------------------------------------------------
+    nav_speed: 0.15
+    climb_speed: 0.12
+    transit_dz: 0.30             # height split for drone B when paths would cross
+    yaw_rate: 0.6
+    nav_tol: 0.12
+    nav_settle: 2.0
+    takeoff_timeout: 40.0
+    pose_loss_tolerance: 1.0     # LIVE ride out a drone's camera-loss hold this long before aborting
+
+    # --- safety / UI -------------------------------------------------------------------
+    require_safety: true         # refuse to fly without safety_monitor
+    auto_start: false            # true skips the ENTER prompt before takeoff
+    rate_hz: 20.0
+    display: true                # live dashboard; false = plain log lines
+    display_hz: 5.0

@@ -1,0 +1,3 @@
+[submodule "src/magis_v2_sitl/firmware"]
+	path = sim/magis_v2_sitl/firmware
+	url = https://github.com/DronaAviation/MagisV2.git

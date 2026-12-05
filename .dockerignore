@@ -1,0 +1,12 @@
+build/
+build-symlink/
+install/
+install-symlink/
+log/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+Demovideos/
+# Drone firmware is flashed from the host, not used in the image
+firmware/

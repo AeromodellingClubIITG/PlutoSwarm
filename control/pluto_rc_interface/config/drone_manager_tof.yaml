@@ -1,0 +1,13 @@
+/**/drone_manager:
+  ros__parameters:
+    # Camera and MSP range only. Limit corrections while tuning on hardware.
+    takeoff_speed: 0.25
+    gains.kp_xy: 1.2
+    gains.kv_xy: 1.8
+    gains.ki_xy: 0.10
+    gains.v_max_xy: 0.50
+    gains.tilt_max_deg: 8.0
+    gains.kp_z: 1.6
+    gains.ki_z: 0.30
+    gains.ff_z: 0.8
+    ekf.cv_accel_noise: 0.45

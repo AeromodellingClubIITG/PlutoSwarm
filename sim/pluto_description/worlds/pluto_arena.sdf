@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<!-- Pluto real-arena world: 3 m x 3 m box, origin at floor marker 6, +x right / +y up as seen in the overhead
+     RunCam image (camera is 10 ft = 3.048 m above the floor, looking straight down; NOT modelled here).
+     Same physics/plugins as pluto_world.sdf. Everything added here is VISUAL ONLY (no collision), so flight
+     behaviour is identical to pluto_world.
+     Corner markers: DICT_4X4_50 ids 5 (0,3)  10 (3,3)  6 (0,0)  7 (3,0), marker centres on
+     the 3 m box corners, as measured from the real camera frame (the real marker centres sit ~on the tape corners).
+     [EST] values (not measured on the real arena): black marker 65 mm (pixel measurement, +-5 mm), white sheet
+     240 mm in simulation, tape width 30 mm, tape colours (red top/right/bottom, blue left, as in the camera frame).
+     Marker texture/orientation conventions are the same as the drone cards (docs/sdf_model.md). -->
+<sdf version="1.9">
+  <world name="pluto_arena">   <!-- must equal the file name: sim.launch.py uses cfg `world` as file name AND gz world name -->
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <gravity>0 0 -9.80665</gravity>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation><range>1000</range><constant>0.9</constant><linear>0.01</linear><quadratic>0.001</quadratic></attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse><specular>0.8 0.8 0.8 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Arena boundary tape, 3 m x 3 m, lines on x/y = 0 and 3 m. Visual only. -->
+    <model name="arena_boundary">
+      <pose>1.5 1.5 0 0 0 0</pose>
+      <static>true</static>
+      <link name="link">
+        <visual name="top_red">
+          <pose>0 1.5 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><box><size>3.03 0.03 0.002</size></box></geometry>
+          <material><ambient>0.8 0.05 0.05 1</ambient><diffuse>0.8 0.05 0.05 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="bottom_red">
+          <pose>0 -1.5 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><box><size>3.03 0.03 0.002</size></box></geometry>
+          <material><ambient>0.8 0.05 0.05 1</ambient><diffuse>0.8 0.05 0.05 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="right_red">
+          <pose>1.5 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><box><size>0.03 3.03 0.002</size></box></geometry>
+          <material><ambient>0.8 0.05 0.05 1</ambient><diffuse>0.8 0.05 0.05 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+        <visual name="left_blue">
+          <pose>-1.5 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+          <geometry><box><size>0.03 3.03 0.002</size></box></geometry>
+          <material><ambient>0.1 0.15 0.6 1</ambient><diffuse>0.1 0.15 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Corner ArUco markers (DICT_4X4_50). Use 130 mm textured planes on 240 mm white sheets for reliable decoding at 720p.
+         High-resolution textures rendered as flat horizontal planes at z=0.005 m to eliminate z-fighting
+         and ogre2 box texture mapping distortion. Visual only. -->
+    <model name="arena_marker_5"><static>true</static><pose>0 3 0 0 0 0</pose><link name="link">
+      <visual name="sheet"><pose>0 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.24 0.24</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular></material></visual>
+      <visual name="marker"><pose>0 0 0.005 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.13 0.13</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+          <pbr><metal><albedo_map>model://aruco_markers/materials/textures/dict_4x4_50_id5.png</albedo_map><roughness>1.0</roughness><metalness>0.0</metalness></metal></pbr></material></visual>
+    </link></model>
+    <model name="arena_marker_10"><static>true</static><pose>3 3 0 0 0 0</pose><link name="link">
+      <visual name="sheet"><pose>0 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.24 0.24</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular></material></visual>
+      <visual name="marker"><pose>0 0 0.005 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.13 0.13</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+          <pbr><metal><albedo_map>model://aruco_markers/materials/textures/dict_4x4_50_id10.png</albedo_map><roughness>1.0</roughness><metalness>0.0</metalness></metal></pbr></material></visual>
+    </link></model>
+    <model name="arena_marker_6"><static>true</static><pose>0 0 0 0 0 0</pose><link name="link">
+      <visual name="sheet"><pose>0 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.24 0.24</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular></material></visual>
+      <visual name="marker"><pose>0 0 0.005 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.13 0.13</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+          <pbr><metal><albedo_map>model://aruco_markers/materials/textures/dict_4x4_50_id6.png</albedo_map><roughness>1.0</roughness><metalness>0.0</metalness></metal></pbr></material></visual>
+    </link></model>
+    <model name="arena_marker_7"><static>true</static><pose>3 0 0 0 0 0</pose><link name="link">
+      <visual name="sheet"><pose>0 0 0.001 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.24 0.24</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular></material></visual>
+      <visual name="marker"><pose>0 0 0.005 0 0 0</pose><cast_shadows>false</cast_shadows>
+        <geometry><plane><normal>0 0 1</normal><size>0.13 0.13</size></plane></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+          <pbr><metal><albedo_map>model://aruco_markers/materials/textures/dict_4x4_50_id7.png</albedo_map><roughness>1.0</roughness><metalness>0.0</metalness></metal></pbr></material></visual>
+    </link></model>
+
+    <!-- Ceiling camera: RunCam (calibrated 1280x720, fx=621.85, 91.68 deg HFOV).
+         Lens centre at z = 3.048 m (10 ft) looking straight down.
+         Topics (gz): /ceiling_camera/image, /ceiling_camera/camera_info. -->
+    <model name="ceiling_camera">
+      <static>true</static>
+      <pose>1.5 1.5 3.048 0 0 0</pose>
+      <link name="link">
+        <visual name="mount">
+          <pose>0 0 0.043 0 0 0</pose>
+          <geometry><box><size>0.025 0.025 0.010</size></box></geometry>
+          <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material>
+        </visual>
+        <visual name="body">
+          <pose>0 0 0.019 0 0 0</pose>
+          <geometry><box><size>0.038 0.038 0.036</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <visual name="lens">
+          <pose>0 0 -0.0015 0 0 0</pose>
+          <geometry><cylinder><radius>0.007</radius><length>0.003</length></cylinder></geometry>
+          <material><ambient>0.02 0.02 0.05 1</ambient><diffuse>0.02 0.02 0.05 1</diffuse><specular>0.8 0.8 0.8 1</specular></material>
+        </visual>
+        <sensor name="runcam" type="camera">
+          <pose>0 0 0 0 1.5707963 1.5707963</pose>
+          <always_on>1</always_on>
+          <update_rate>30</update_rate>
+          <visualize>false</visualize>
+          <topic>/ceiling_camera/image</topic>
+          <camera name="runcam">
+            <camera_info_topic>/ceiling_camera/camera_info</camera_info_topic>
+            <horizontal_fov>1.6001</horizontal_fov>
+            <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>10</far></clip>
+            <noise><type>gaussian</type><mean>0.0</mean><stddev>0.005</stddev></noise>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

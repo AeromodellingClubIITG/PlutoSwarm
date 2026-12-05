@@ -1,0 +1,47 @@
+aruco_pose_estimator:
+  ros__parameters:
+    image_topic: /ceiling_camera/image
+    dictionary: DICT_4X4_50
+    marker_ids: [0, 1, 2, 3]   # drone ArUco IDs = drone IDs in hardware_4_drones.yaml
+    auto_discover_markers: false
+    boundary_bounds:
+    - 0.0
+    - 3.0
+    - 0.0
+    - 3.0
+    marker_size: 0.07
+    marker_height: 0.02721
+    marker_yaw: 0.7853982
+    camera_xyz:
+    - 1.485
+    - 1.458
+    - 2.813
+    camera_rpy:
+    - 0.0
+    - 1.5707963
+    - 1.5707963
+    use_floor_lock: true
+    floor_marker_ids:
+    - 6
+    - 5
+    - 7
+    - 4
+    floor_marker_xyz:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 3.0
+    - 0.0
+    - 3.0
+    - 0.0
+    - 0.0
+    - 3.0
+    - 3.0
+    - 0.0
+    use_optical_flow: false
+    opencv_threads: 1
+    min_marker_perimeter_rate: 0.015
+    clahe_recovery_interval: 3
+    pose_model: level
+    transport: compressed

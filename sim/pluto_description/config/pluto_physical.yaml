@@ -1,0 +1,68 @@
+# Pluto 1.2 (Primus V5) physical / simulation parameters — the ONE place to tune them.
+#
+# Status legend:  [CAD]  derived from the official STEP (Pluto1.2 [Primus V5].step)
+#                 [SPEC] Drona spec sheet
+#                 [EST]  estimate, NOT measured — calibrate on hardware
+#                 [DS]   component datasheet typical
+#
+# Geometry, mass, inertia, collision, rotor poses/numbering and meshes are NOT here: they are read
+# from the company-supplied model models/pluto_1_2/model.sdf (Fusion CAD export, 54.0 g total,
+# masses scaled to the weighed mass) by scripts/generate_pluto_sdf.py.
+
+# Firmware mixer motor index i -> Gazebo actuator_number (= company rotor index) motor_map[i].
+# Follows the FIRMWARE motor order: Magis V2 mixerQuadX motor i drives the company rotor at the
+# position (and spin) that mixer row expects. Company rotor names/positions are unchanged.
+#   firmware 0 rear-right  CW  -> company rotor_3
+#   firmware 1 front-right CCW -> company rotor_0
+#   firmware 2 rear-left   CCW -> company rotor_2
+#   firmware 3 front-left  CW  -> company rotor_1
+# (Identity "0 1 2 3" was tried first: it permutes the mixer axes and flips on take-off,
+#  see docs/motor_mapping.md.) [ASSUMED] the real Pluto 1.2 is wired in firmware order.
+motor_map: "3 0 2 1"
+
+motor:
+  motor_constant: 3.9e-8          # [EST] thrust = k * omega^2  (N / (rad/s)^2)
+  moment_constant: 0.006          # [EST] yaw torque = moment_constant * thrust  (m)
+  max_rot_velocity: 3000.0        # [EST] rad/s  (~36 g per motor, thrust/weight ~2.65)
+  time_constant_up: 0.01          # [EST] s, first-order rotor spin-up
+  time_constant_down: 0.02        # [EST] s
+  rotor_drag_coefficient: 1.0e-6  # [EST]
+  rolling_moment_coefficient: 1.0e-9  # [EST]
+
+# Brushed motor drive: firmware PWM duty (0..1) -> commanded rotor speed.
+#   omega_cmd = omega_full * (duty ** exponent) * (vbat / v_ref)
+# then clamped to max_rot_velocity and low-passed by the motor model's time constants.
+# [EST] exponent 0.5 = thrust proportional to duty (typical of coreless micro motors).
+# With omega_full = max_rot_velocity at a full 4.2 V cell (keeps the original T/W 2.65),
+# hover falls at duty 0.45-0.49 (motor value ~1450-1490) for 3.85-3.7 V, consistent with
+# Magis V2's hard-coded alt-hold base throttle of 1500. CALIBRATE: hover the real drone in
+# alt-hold and read MSP_MOTOR + MSP_ANALOG, then fit omega_full / exponent.
+pwm_to_rotor:
+  omega_full: 3000.0              # [EST] rad/s at 100 % duty and vbat = v_ref
+  exponent: 0.5                   # [EST]
+  v_ref: 4.2                      # [EST] V
+
+battery:                          # 1S LiPo
+  capacity_mah: 600.0             # [SPEC-ish, confirm]
+  v_full: 4.20                    # [DS]
+  v_empty: 3.50                   # [DS]
+  r_internal: 0.12                # [EST] ohm
+  i_idle: 0.15                    # [EST] A, electronics + ESP
+  i_motor_full: 1.6               # [EST] A per motor at 100 % duty
+  soc_start: 0.95                 # state of charge at spawn
+
+# ROS-facing IMU (gz sensor, 250 Hz). The FIRMWARE does not use this sensor:
+# Magis V2 reads its ICM-20948 through the SITL I2C model (magis_v2_sitl params).
+ros_imu:
+  update_rate: 250
+  gyro_noise_std: 0.0015          # rad/s
+  accel_noise_std: 0.02           # m/s^2
+
+# ROS-facing VL53L0X downward ToF rangefinder (gz gpu_lidar, 30 Hz).
+# The FIRMWARE does not use this sensor (no firmware modification).
+vl53l0x:
+  update_rate: 30
+  min_range: 0.03                 # m (VL53L0X spec ~30 mm)
+  max_range: 2.00                 # m (VL53L0X spec 2000 mm)
+  noise_std: 0.008                # m (8 mm typical indoor accuracy)
+  mount_z: -0.020                 # m below base_link origin (3.2 mm above landing pads)

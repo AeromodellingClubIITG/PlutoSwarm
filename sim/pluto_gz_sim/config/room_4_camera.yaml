@@ -1,0 +1,56 @@
+# 4 Pluto 1.2 drones in the 3 x 3 m arena (world pluto_arena with floor tape and corner ArUco markers).
+# Flying on the CEILING CAMERA (RunCam, no Gazebo ground truth in the loop).
+#   - ArUco publishes camera measurements for the managers using floor markers 6, 5, 7, 10.
+#   - Take-off on firmware baro altitude; hovers in alt-hold until the camera acquires it, then FLYING.
+world: pluto_arena
+backend: magis_sitl
+noise: nominal
+lockstep_mode: pipelined
+msp_base: 5760
+sitl_base: 9100
+run_dir: /tmp/pluto_sim
+persist_eeprom: false
+visuals: true
+random_spawn: true
+spawn_center: [1.5, 1.5]
+spawn_area: [2.8, 2.8]     # Requested pad area, clipped to the takeoff geofence.
+spawn_fence_inset: 0.15    # Horizontal clearance for camera pose error and drift during ascent (m).
+spawn_min_sep: 0.5
+mission_time_scale: 3.0   # Allow camera and MSP control to track the formation transit.
+d_safe: 0.30             # Minimum monitored centre-to-centre separation (m).
+planning_clearance: 0.10 # Extra separation in planned paths for tracking error (m).
+proximity_slack: 0.05    # Attempt separation recovery down to 0.25 m before aborting.
+aruco_markers:
+  dict: DICT_4X4_50
+  marker_size: 0.10
+  plate_size: 0.12
+pose_from: camera
+camera_distortion: true
+camera_pose:
+  # Marker edge-erosion calibration on the floor (pluto_aruco). Off: in sim it made z worse (floor values
+  # 0.9-2.9 px are noise-dominated and the render's bias differs between floor and air); with it off the
+  # level model gave z mean error -0.7 cm (centre -1.5..-3.4 cm, 1 m off-axis +2..+9 cm). Re-check on the
+  # real camera before enabling.
+  ground_calibration_frames: 0
+drone_manager:
+  takeoff_mode: baro
+  takeoff_speed: 0.25
+  acquire_timeout: 15.0
+  pose_loss_land_after: 3.0
+drone_manager_gains:
+  # Reduce oscillation with the rendered camera and simulated MSP delay.
+  gains.kp_xy: 1.2
+  gains.kv_xy: 1.6
+  gains.ki_xy: 0.15
+room:
+  size: 3.0
+  ceiling: 3.048
+drones:
+  - id: 1
+    pose: [1.2, 0.9, 0.0, 0.0]
+  - id: 2
+    pose: [1.8, 0.9, 0.0, 0.0]
+  - id: 3
+    pose: [1.2, 2.1, 0.0, 0.0]
+  - id: 4
+    pose: [1.8, 2.1, 0.0, 0.0]

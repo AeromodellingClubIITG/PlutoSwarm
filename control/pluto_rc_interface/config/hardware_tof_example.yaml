@@ -1,0 +1,13 @@
+# Replace the hosts with the four Plutos' station-mode addresses.
+use_sim_time: false
+drone_manager:
+  tof.input: msp
+  tof.mount_z: -0.020  # measure the optical origin relative to the body origin
+  use_imu: false       # hardware estimator uses camera and MSP range without a ROS IMU stream
+  takeoff_mode: baro   # takeoff uses the firmware's own altitude estimate
+drones:
+  # Add tof_mount_z to an entry to override the common mount measurement for that drone.
+  - {id: 1, host: 192.168.1.101, port: 23}
+  - {id: 2, host: 192.168.1.102, port: 23}
+  - {id: 3, host: 192.168.1.103, port: 23}
+  - {id: 4, host: 192.168.1.104, port: 23}

@@ -1,0 +1,13 @@
+# One Pluto 1.2 with the real Magis V2 firmware (SITL).
+world: pluto_world
+backend: magis_sitl        # gz_velocity | magis_sitl
+lockstep_mode: strict      # strict | pipelined
+msp_base: 5760             # drone N: MSP over TCP on 127.0.0.1:(msp_base + N)
+sitl_base: 9100            # drone N: Gazebo <-> magis_sitl lockstep on (sitl_base + N)
+run_dir: /tmp/pluto_sim    # generated SDFs and per-drone EEPROM images
+persist_eeprom: false      # false: every launch starts from the factory-calibrated EEPROM
+visuals: true
+drones:
+  - id: 1
+    pose: [0.0, 0.0, 0.0, 0.0]    # x y z yaw
+sitl_debug_period: 1.0     # >0: magis_sitl logs firmware alt-hold internals every N s while armed

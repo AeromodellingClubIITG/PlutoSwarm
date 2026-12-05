@@ -1,0 +1,11 @@
+{
+  "run_dir": "/home/aero/.ros/pluto_gcs/runs/20261205-184018",
+  "saved_at": 1796476326.9076943,
+  "processes": {},
+  "drone_ids": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

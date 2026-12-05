@@ -1,0 +1,15 @@
+/**/drone_manager:
+  ros__parameters:
+    ekf.accel_noise: 0.06
+    ekf.cv_accel_noise: 0.8  # acceleration noise density (m/s^1.5) with no ROS IMU
+    ekf.bias_noise: 0.00015
+    ekf.cam_noise_xy: 0.030
+    ekf.cam_noise_z: 0.100
+    ekf.baro_noise_z: 0.120
+    ekf.baro_noise_vz: 0.080
+    ekf.outlier_gate_dist: 1.0
+    # A fresh accepted range supplies absolute height (<=2.0 m, with 1.85 m hysteresis). Camera and barometer resume Z updates above 2.0 m or on timeout.
+    tof.sigma_m: 0.025
+    tof.gate_m: 0.30
+    tof.timeout_s: 0.20
+    tof.min_tilt_cos: 0.85

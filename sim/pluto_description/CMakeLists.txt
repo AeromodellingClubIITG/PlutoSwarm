@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(pluto_description NONE)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY models templates worlds config tools launch DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/generate_pluto_sdf.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/generate_pluto_sdf.py DESTINATION share/${PROJECT_NAME}/scripts)
+ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in")
+ament_package()

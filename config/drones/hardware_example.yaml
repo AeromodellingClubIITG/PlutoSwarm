@@ -1,0 +1,8 @@
+# Physical Pluto 1.2 drones (EXAMPLE - fill in the real IPs). Same format as the sim configs;
+# drones with no `host`/`port` use 127.0.0.1 and msp_base + id (simulation).
+#   ros2 launch pluto_rc_interface drones.launch.py config:=<this file>
+use_sim_time: false
+drones:
+  - id: 1
+    host: 192.168.4.1      # AP mode (single drone). Swarm: each drone's station-mode IP (ask Drona)
+    port: 23

@@ -1,0 +1,33 @@
+# 4 Pluto 1.2 drones in the 3.0 x 3.0 m arena (world pluto_arena: boundary at x,y from 0 to 3 m,
+# ceiling 10 ft = 3.048 m). Real Magis V2 SITL each.
+# Pads are randomised on every launch inside a 1.8 x 1.8 m square (>= 0.60 m from boundary),
+# >= 0.6 m apart. Override with launch args: random_spawn:=false (use the poses below),
+# spawn_seed:=<int> (reproducible layout), spawn_area:=, spawn_min_sep:=.
+world: pluto_arena
+backend: magis_sitl
+lockstep_mode: pipelined   # strict | pipelined (+4 ms actuator latency, parallel SITLs, higher RTF)
+msp_base: 5760
+sitl_base: 9100
+run_dir: /tmp/pluto_sim
+persist_eeprom: false
+visuals: true
+random_spawn: true
+spawn_center: [1.5, 1.5]
+spawn_area: 1.8
+spawn_min_sep: 0.6
+aruco_markers:             # ArUco plate on top of each drone, marker id = drone id (read by the ceiling C920)
+  dict: DICT_4X4_50
+  marker_size: 0.05        # m, black square edge
+  plate_size: 0.06         # m, white plate (quiet zone 0.5 cm)
+room:                      # informational; the mission node takes these as --arena-size / --ceiling
+  size: 3.0
+  ceiling: 3.048
+drones:                    # fallback poses when random_spawn:=false
+  - id: 1
+    pose: [1.0, 1.0, 0.0, 0.0]
+  - id: 2
+    pose: [2.0, 1.0, 0.0, 0.0]
+  - id: 3
+    pose: [1.0, 2.0, 0.0, 0.0]
+  - id: 4
+    pose: [2.0, 2.0, 0.0, 0.0]

@@ -1,0 +1,21 @@
+# One Pluto 1.2 (real Magis V2 SITL) with a CAMERA-LIKE pose source: 30 Hz, 1 cm noise, 1 deg yaw
+# noise, 40 ms latency [EST - replace with the real overhead-camera figures]. Use with managers:=true.
+world: pluto_world
+backend: magis_sitl        # gz_velocity | magis_sitl
+lockstep_mode: strict      # strict | pipelined
+msp_base: 5760             # drone N: MSP over TCP on 127.0.0.1:(msp_base + N)
+sitl_base: 9100            # drone N: Gazebo <-> magis_sitl lockstep on (sitl_base + N)
+run_dir: /tmp/pluto_sim    # generated SDFs and per-drone EEPROM images
+persist_eeprom: false      # false: every launch starts from the factory-calibrated EEPROM
+visuals: true
+drones:
+  - id: 1
+    pose: [0.0, 0.0, 0.0, 0.0]    # x y z yaw
+sitl_debug_period: 1.0     # >0: magis_sitl logs firmware alt-hold internals every N s while armed
+pose_source:               # gt_pose_source parameters (simulation pose source)
+  rate_hz: 30.0            # quantised to the 8 ms odometry period: 30 Hz requested -> 25 Hz actual
+  noise_xy_m: 0.01
+  noise_z_m: 0.01
+  noise_yaw_rad: 0.0175
+  latency_s: 0.04
+  seed: 1

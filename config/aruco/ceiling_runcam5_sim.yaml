@@ -1,0 +1,28 @@
+# Ceiling RunCam in the simulated 3 x 3 m arena (world pluto_arena).
+# Calibrated intrinsics from runcam_shits (runcam_intrinsics_v3.npz: 1280x720, fx=621.85, fy=621.42).
+# Floor locking on corner markers 6, 5, 7, 10 dynamically locks the arena world frame.
+aruco_pose_estimator:
+  ros__parameters:
+    image_topic: /ceiling_camera/image
+    camera_info_topic: /ceiling_camera/camera_info
+    require_camera_info: true
+    dictionary: DICT_4X4_50
+    marker_size: 0.07           # m, black square edge (10 cm on a 12 cm white plate)
+    marker_height: 0.02721       # m, marker centre above base_link (generate_pluto_sdf.marker_geometry)
+    marker_yaw: 0.0              # rad, printed-marker rotation about body z
+    marker_ids: [0,1, 2, 3]     # marker id N -> /pluto_N
+    camera_xyz: [1.5, 1.5, 3.048]  # lens centre, world frame (10 ft)
+    camera_rpy: [0.0, 1.5707963, 1.5707963]   # Gazebo camera-link convention (looking down: image right = world +x, image up = world +y)
+    pose_topic_suffix: camera_pose      # publishes /pluto_N/camera_pose
+    min_marker_distance_rate: 0.01
+    min_marker_perimeter_rate: 0.002
+    use_floor_lock: true
+    floor_marker_ids: [6, 5, 7, 10]
+    floor_samples_required: 5
+    use_optical_flow: true
+    clahe_enhance: true
+    z_filter_alpha: 0.35         # height low-pass per detection (1.0 = off)
+    pose_model: level            # level | pnp
+    transport: compressed
+    show_window: true
+    window_scale: 0.5

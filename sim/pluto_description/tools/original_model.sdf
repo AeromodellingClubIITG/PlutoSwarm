@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<!--
+  Pluto X [Primus V5] - Drona Aviation nano quadcopter, generated from "Pluto1.2 [Primus V5].step".
+  Frame: +X forward, +Y left, +Z up (REP-103). Origin: centre of the four motors, bottom of landing pads.
+  Mass 54.0 g (spec sheet), wheelbase 130 mm, props 45 mm.
+  Rotor numbering follows MagisV2/Cleanflight QUAD-X: 0 rear-right (CW), 1 front-right (CCW), 2 rear-left (CCW), 3 front-left (CW).
+  Motor constants are estimates for a 7x20 mm coreless motor; tune motorConstant/maxRotVelocity if you measure thrust.
+-->
+<sdf version="1.9">
+  <model name="pluto">
+    <link name="base_link">
+      <inertial>
+        <pose>-3.66024e-06 -4.96241e-06 0.0234864 0 0 0</pose>
+        <mass>0.0530145</mass>
+        <inertia><ixx>6.34054e-05</ixx><ixy>1.19055e-08</ixy><ixz>-2.32088e-07</ixz><iyy>6.56894e-05</iyy><iyz>-1.81983e-08</iyz><izz>0.000122259</izz></inertia>
+      </inertial>
+      <collision name="frame_collision">
+        <pose>0.000480309 0.000132742 0.0191414 0 0 0</pose>
+        <geometry><box><size>0.16443 0.163548 0.0382828</size></box></geometry>
+      </collision>
+      <collision name="canopy_collision">
+        <pose>0.00589579 0.000222064 0.0409308 0 0 0</pose>
+        <geometry><box><size>0.0864204 0.0462241 0.0149972</size></box></geometry>
+      </collision>
+      <visual name="body_dark">
+        <geometry><mesh><uri>model://pluto/meshes/body_dark.stl</uri></mesh></geometry>
+        <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="body_white">
+        <geometry><mesh><uri>model://pluto/meshes/body_white.stl</uri></mesh></geometry>
+        <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="body_red">
+        <geometry><mesh><uri>model://pluto/meshes/body_red.stl</uri></mesh></geometry>
+        <material><ambient>0.6 0.05 0.03 1</ambient><diffuse>0.6 0.05 0.03 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="body_silver">
+        <geometry><mesh><uri>model://pluto/meshes/body_silver.stl</uri></mesh></geometry>
+        <material><ambient>0.7 0.7 0.72 1</ambient><diffuse>0.7 0.7 0.72 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+      </sensor>
+    </link>
+    <link name="rotor_0">
+      <pose>-0.0457629 -0.0457427 0.0350673 0 0 0</pose>
+      <inertial>
+        <mass>0.000246437</mass>
+        <inertia><ixx>1.0679e-09</ixx><ixy>0</ixy><ixz>0</ixz><iyy>4.19149e-08</iyy><iyz>0</iyz><izz>4.23256e-08</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.0225</radius><length>0.004</length></cylinder></geometry>
+        <surface><contact><collide_bitmask>0</collide_bitmask></contact></surface>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>model://pluto/meshes/prop_0.stl</uri></mesh></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_0</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <link name="rotor_1">
+      <pose>0.0460859 -0.0456692 0.0352828 0 0 0</pose>
+      <inertial>
+        <mass>0.000246437</mass>
+        <inertia><ixx>1.0679e-09</ixx><ixy>0</ixy><ixz>0</ixz><iyy>4.19149e-08</iyy><iyz>0</iyz><izz>4.23256e-08</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.0225</radius><length>0.004</length></cylinder></geometry>
+        <surface><contact><collide_bitmask>0</collide_bitmask></contact></surface>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>model://pluto/meshes/prop_1.stl</uri></mesh></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_1</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <link name="rotor_2">
+      <pose>-0.0457629 0.0461324 0.0350673 0 0 0</pose>
+      <inertial>
+        <mass>0.000246437</mass>
+        <inertia><ixx>1.0679e-09</ixx><ixy>0</ixy><ixz>0</ixz><iyy>4.19149e-08</iyy><iyz>0</iyz><izz>4.23256e-08</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.0225</radius><length>0.004</length></cylinder></geometry>
+        <surface><contact><collide_bitmask>0</collide_bitmask></contact></surface>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>model://pluto/meshes/prop_2.stl</uri></mesh></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_2</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <link name="rotor_3">
+      <pose>0.0462274 0.0463473 0.0342828 0 0 0</pose>
+      <inertial>
+        <mass>0.000246437</mass>
+        <inertia><ixx>1.0679e-09</ixx><ixy>0</ixy><ixz>0</ixz><iyy>4.19149e-08</iyy><iyz>0</iyz><izz>4.23256e-08</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.0225</radius><length>0.004</length></cylinder></geometry>
+        <surface><contact><collide_bitmask>0</collide_bitmask></contact></surface>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>model://pluto/meshes/prop_3.stl</uri></mesh></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_3</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>pluto</robotNamespace>
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.01</timeConstantUp>
+      <timeConstantDown>0.02</timeConstantDown>
+      <maxRotVelocity>3000.0</maxRotVelocity>
+      <motorConstant>3.9e-08</motorConstant>
+      <momentConstant>0.006</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <actuator_number>0</actuator_number>
+      <rotorDragCoefficient>1.0e-06</rotorDragCoefficient>
+      <rollingMomentCoefficient>1.0e-09</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/0</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>pluto</robotNamespace>
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.01</timeConstantUp>
+      <timeConstantDown>0.02</timeConstantDown>
+      <maxRotVelocity>3000.0</maxRotVelocity>
+      <motorConstant>3.9e-08</motorConstant>
+      <momentConstant>0.006</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <actuator_number>1</actuator_number>
+      <rotorDragCoefficient>1.0e-06</rotorDragCoefficient>
+      <rollingMomentCoefficient>1.0e-09</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/1</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>pluto</robotNamespace>
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.01</timeConstantUp>
+      <timeConstantDown>0.02</timeConstantDown>
+      <maxRotVelocity>3000.0</maxRotVelocity>
+      <motorConstant>3.9e-08</motorConstant>
+      <momentConstant>0.006</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <actuator_number>2</actuator_number>
+      <rotorDragCoefficient>1.0e-06</rotorDragCoefficient>
+      <rollingMomentCoefficient>1.0e-09</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/2</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>pluto</robotNamespace>
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.01</timeConstantUp>
+      <timeConstantDown>0.02</timeConstantDown>
+      <maxRotVelocity>3000.0</maxRotVelocity>
+      <motorConstant>3.9e-08</motorConstant>
+      <momentConstant>0.006</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <actuator_number>3</actuator_number>
+      <rotorDragCoefficient>1.0e-06</rotorDragCoefficient>
+      <rollingMomentCoefficient>1.0e-09</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/3</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-control-system" name="gz::sim::systems::MulticopterVelocityControl">
+      <robotNamespace>pluto</robotNamespace>
+      <commandSubTopic>gazebo/command/twist</commandSubTopic>
+      <enableSubTopic>enable</enableSubTopic>
+      <comLinkName>base_link</comLinkName>
+      <velocityGain>0.0959211 0.0959211 0.0959211</velocityGain>
+      <attitudeGain>0.015133 0.0116609 0.000777939</attitudeGain>
+      <angularRateGain>0.0015133 0.00101061 0.000466763</angularRateGain>
+      <maximumLinearAcceleration>2 2 2</maximumLinearAcceleration>
+      <rotorConfiguration>
+        <rotor><jointName>rotor_0_joint</jointName><forceConstant>3.9e-08</forceConstant><momentConstant>0.006</momentConstant><direction>-1</direction></rotor>
+        <rotor><jointName>rotor_1_joint</jointName><forceConstant>3.9e-08</forceConstant><momentConstant>0.006</momentConstant><direction>1</direction></rotor>
+        <rotor><jointName>rotor_2_joint</jointName><forceConstant>3.9e-08</forceConstant><momentConstant>0.006</momentConstant><direction>1</direction></rotor>
+        <rotor><jointName>rotor_3_joint</jointName><forceConstant>3.9e-08</forceConstant><momentConstant>0.006</momentConstant><direction>-1</direction></rotor>
+      </rotorConfiguration>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+    </plugin>
+  </model>
+</sdf>

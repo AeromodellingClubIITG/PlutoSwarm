@@ -1,0 +1,201 @@
+<?xml version="1.0"?>
+<!--
+  Pluto 1.2 [Primus V5] - Drona Aviation nano quadcopter. GENERATED from
+  pluto_description/templates/pluto.sdf.jinja by generate_pluto_sdf.py; do not edit the output.
+
+  Geometry, mass, inertia, collision, rotor poses, rotor numbering and meshes: read by the generator from the
+  company-supplied model models/pluto_1_2/model.sdf ("Pluto 1.2 (Primus V5) quadcopter from Fusion CAD", 54.0 g).
+  Frame: +X forward (nose), +Y left, +Z up (REP-103). Origin: company base_link origin (= base_link CoM,
+  not the pads), landing pads at z = -ground_offset (the launch adds ground_offset to the spawn height).
+  Rotor numbering = COMPANY numbering: 0 front-right (+X,-Y), 1 front-left (+X,+Y), 2 rear-left (-X,+Y), 3 rear-right (-X,-Y).
+  Spin directions are NOT in the company model: [ASSUMED] 0 CCW, 1 CW, 2 CCW, 3 CW (see generate_pluto_sdf.py).
+
+  instance : {{ name }}   namespace: /{{ ns }}   backend: {{ backend }}
+-->
+<sdf version="1.9" xmlns:gz="http://gazebosim.org/schema">
+  <model name="{{ name }}">
+    <link name="base_link">
+      <inertial>
+        <pose>{{ base.inertial_pose }}</pose>
+        <mass>{{ base.mass }}</mass>
+        <inertia>{% for k, v in base.inertia.items() %}<{{ k }}>{{ v }}</{{ k }}>{% endfor %}</inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>{{ base.collision_pose }}</pose>
+        <geometry><box><size>{{ base.collision_size }}</size></box></geometry>
+      </collision>
+{%- if visuals %}
+      <visual name="visual">
+        <geometry><mesh><uri>{{ base.mesh }}</uri></mesh></geometry>
+      </visual>
+{%- endif %}
+{%- if marker %}
+      <!-- ArUco marker plate on top of the frame (visual only, no mass/collision): {{ marker.dict }} id {{ marker.id }},
+           {{ marker.marker }} m marker on a {{ marker.plate }} m white plate. Read by the ceiling camera. -->
+      <visual name="aruco_marker">
+        <pose>{{ marker.x }} {{ marker.y }} {{ marker.z }} 0 0 {{ marker.yaw }}</pose>
+        <geometry><plane><normal>0 0 1</normal><size>{{ marker.plate }} {{ marker.plate }}</size></plane></geometry>
+        <material>
+          <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+          <pbr><metal><albedo_map>{{ marker.texture }}</albedo_map><roughness>1.0</roughness><metalness>0.0</metalness></metal></pbr>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+{%- endif %}
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>{{ p.ros_imu.update_rate }}</update_rate>
+        <topic>/{{ ns }}/imu</topic>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.gyro_noise_std }}</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.gyro_noise_std }}</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.gyro_noise_std }}</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.accel_noise_std }}</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.accel_noise_std }}</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>{{ p.ros_imu.accel_noise_std }}</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+{% if tof_enabled %}
+      <!-- Downward VL53L0X Time-of-Flight rangefinder (visual/ROS sensor only; firmware untouched) -->
+      <sensor name="tof_sensor" type="gpu_lidar">
+        <pose>0 0 {{ p.vl53l0x.mount_z }} 0 1.5707963 0</pose>
+        <always_on>1</always_on>
+        <update_rate>{{ p.vl53l0x.update_rate }}</update_rate>
+        <visualize>false</visualize>
+        <topic>/{{ ns }}/tof</topic>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>{{ p.vl53l0x.min_range }}</min>
+            <max>{{ p.vl53l0x.max_range }}</max>
+            <resolution>0.001</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>{{ p.vl53l0x.noise_std }}</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+{% endif %}
+    </link>
+{% for r in rotors %}
+    <!-- rotor_{{ r.i }}: {{ r.position }}, {{ r.dir }} [spin ASSUMED] -->
+    <link name="rotor_{{ r.i }}">
+      <pose>{{ r.pose }}</pose>
+      <inertial>
+        <pose>{{ r.inertial_pose }}</pose>
+        <mass>{{ r.mass }}</mass>
+        <inertia>{% for k, v in r.inertia.items() %}<{{ k }}>{{ v }}</{{ k }}>{% endfor %}</inertia>
+      </inertial>
+{%- if visuals %}
+      <visual name="visual">
+        <geometry><mesh><uri>{{ r.mesh }}</uri></mesh></geometry>
+      </visual>
+{%- endif %}
+    </link>
+    <joint name="rotor_{{ r.i }}_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_{{ r.i }}</child>
+      <axis><xyz>{{ r.axis }}</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+{% endfor %}
+{%- if backend == "magis_sitl" %}
+    <!-- Magis V2 SITL bridge: lockstep with the real firmware (magis_sitl process).
+         Runs before the motor models (priority -10) and writes the Actuators component. -->
+    <plugin filename="pluto_sitl_bridge" name="pluto_gz_sim::PlutoSitlBridge">
+      <gz:system_priority>-10</gz:system_priority>
+      <link_name>base_link</link_name>
+      <sitl_host>127.0.0.1</sitl_host>
+      <sitl_port>{{ sitl_port }}</sitl_port>
+{% if firmware_tof %}
+      <firmware_tof_topic>/{{ ns }}/tof</firmware_tof_topic>
+{% endif %}
+      <reply_timeout_ms>5000</reply_timeout_ms>
+      <lockstep_mode>{{ lockstep_mode }}</lockstep_mode>
+      <!-- motor_map[i] = actuator_number (= company rotor index) driven by firmware mixer motor i
+           (pluto_physical.yaml motor_map). Firmware order: 0 rear-right, 1 front-right, 2 rear-left, 3 front-left
+           -> company rotor_3, rotor_0, rotor_2, rotor_1 ("3 0 2 1"). See docs/motor_mapping.md. -->
+      <motor_map>{{ motor_map }}</motor_map>
+      <omega_full>{{ p.pwm_to_rotor.omega_full }}</omega_full>
+      <pwm_exponent>{{ p.pwm_to_rotor.exponent }}</pwm_exponent>
+      <v_ref>{{ p.pwm_to_rotor.v_ref }}</v_ref>
+      <max_rot_velocity>{{ p.motor.max_rot_velocity }}</max_rot_velocity>
+      <battery_capacity_mah>{{ p.battery.capacity_mah }}</battery_capacity_mah>
+      <battery_v_full>{{ p.battery.v_full }}</battery_v_full>
+      <battery_v_empty>{{ p.battery.v_empty }}</battery_v_empty>
+      <battery_r_internal>{{ p.battery.r_internal }}</battery_r_internal>
+      <battery_i_idle>{{ p.battery.i_idle }}</battery_i_idle>
+      <battery_i_motor_full>{{ p.battery.i_motor_full }}</battery_i_motor_full>
+      <battery_soc_start>{{ dist.soc_start if dist.soc_start else p.battery.soc_start }}</battery_soc_start>
+      <state_topic>/{{ ns }}/sitl/state</state_topic>
+      <!-- disturbances from the noise profile (pluto_sim_tools/config/noise/*.yaml); defaults = off -->
+      <motor_gains>{{ dist.motor_gains }}</motor_gains>
+      <wind_sigma_mps2>{{ dist.wind_sigma_mps2 }}</wind_sigma_mps2>
+      <wind_corr_s>{{ dist.wind_corr_s }}</wind_corr_s>
+      <wind_z_ratio>{{ dist.wind_z_ratio }}</wind_z_ratio>
+      <wind_seed>{{ dist.wind_seed }}</wind_seed>
+    </plugin>
+{%- endif %}
+{% for r in rotors %}
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>{{ ns }}</robotNamespace>
+      <jointName>rotor_{{ r.i }}_joint</jointName>
+      <linkName>rotor_{{ r.i }}</linkName>
+      <turningDirection>{{ r.dir }}</turningDirection>
+      <timeConstantUp>{{ dist.tau_up if dist.tau_up else p.motor.time_constant_up }}</timeConstantUp>
+      <timeConstantDown>{{ dist.tau_down if dist.tau_down else p.motor.time_constant_down }}</timeConstantDown>
+      <maxRotVelocity>{{ p.motor.max_rot_velocity }}</maxRotVelocity>
+      <motorConstant>{{ p.motor.motor_constant }}</motorConstant>
+      <momentConstant>{{ p.motor.moment_constant }}</momentConstant>
+      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+      <actuator_number>{{ r.i }}</actuator_number>
+      <rotorDragCoefficient>{{ p.motor.rotor_drag_coefficient }}</rotorDragCoefficient>
+      <rollingMomentCoefficient>{{ p.motor.rolling_moment_coefficient }}</rollingMomentCoefficient>
+      <motorSpeedPubTopic>motor_speed/{{ r.i }}</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+{% endfor %}
+{%- if backend == "gz_velocity" %}
+    <!-- TEMPORARY baseline controller (NOT Magis V2): Gazebo MulticopterVelocityControl,
+         gains scaled from the X3 example by the original model author. -->
+    <plugin filename="gz-sim-multicopter-control-system" name="gz::sim::systems::MulticopterVelocityControl">
+      <robotNamespace>{{ ns }}</robotNamespace>
+      <commandSubTopic>gazebo/command/twist</commandSubTopic>
+      <enableSubTopic>enable</enableSubTopic>
+      <comLinkName>base_link</comLinkName>
+      <velocityGain>0.0959211 0.0959211 0.0959211</velocityGain>
+      <attitudeGain>0.015133 0.0116609 0.000777939</attitudeGain>
+      <angularRateGain>0.0015133 0.00101061 0.000466763</angularRateGain>
+      <maximumLinearAcceleration>2 2 2</maximumLinearAcceleration>
+      <rotorConfiguration>
+{%- for r in rotors %}
+        <rotor><jointName>rotor_{{ r.i }}_joint</jointName><forceConstant>{{ p.motor.motor_constant }}</forceConstant><momentConstant>{{ p.motor.moment_constant }}</momentConstant><direction>{{ -1 if r.dir == "cw" else 1 }}</direction></rotor>
+{%- endfor %}
+      </rotorConfiguration>
+    </plugin>
+{%- endif %}
+    <!-- Ground truth (simulation only; never feed into controllers directly - use a pose source). -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <dimensions>3</dimensions>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>{{ ns }}/base_link</robot_base_frame>
+      <odom_topic>/{{ ns }}/ground_truth/odom</odom_topic>
+      <!-- 125 Hz = every 2nd 4 ms physics step. 100 Hz is not a multiple of the step and
+           comes out as 83.3 Hz (published every 12 ms). -->
+      <odom_publish_frequency>125</odom_publish_frequency>
+    </plugin>
+  </model>
+</sdf>

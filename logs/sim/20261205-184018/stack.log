@@ -1,0 +1,895 @@
+
+===== 2026-12-05T18:40:18 $ ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+[INFO] [launch]: All log files can be found below /home/aero/.ros/log/2026-12-05-18-40-19-104915-aero-MS-7C35-498310
+[INFO] [launch]: Default logging verbosity is set to INFO
+[sim.launch] random_spawn seed=230081 area=2.4 x 2.4 m min_sep=0.7 m random_yaw=True:
+[sim.launch]   maximum pad separation: 1.5 m
+[sim.launch]   usable pad bounds: x=[0.300, 2.690] m, y=[0.385, 2.531] m (checked to z=0.60 m, inset=0.03 m)
+[sim.launch]   pluto_2: x=+2.506 y=+2.147 yaw=-0.725
+[sim.launch]   pluto_3: x=+1.719 y=+1.482 yaw=-0.786
+[sim.launch]   pluto_1: x=+1.060 y=+2.343 yaw=-2.125
+[sim.launch]   pluto_0: x=+1.775 y=+2.434 yaw=+1.770
+[INFO] [gz_server-1]: process started with pid [498313]
+[INFO] [parameter_bridge-2]: process started with pid [498314]
+[INFO] [image_bridge-3]: process started with pid [498315]
+[INFO] [gz_gui-4]: process started with pid [498316]
+[INFO] [magis_sitl_2-5]: process started with pid [498317]
+[INFO] [magis_sitl_3-6]: process started with pid [498318]
+[INFO] [magis_sitl_1-7]: process started with pid [498319]
+[INFO] [magis_sitl_0-8]: process started with pid [498320]
+[INFO] [safety_monitor-9]: process started with pid [498321]
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] EEPROM: /tmp/pluto_hybrid_lr2t78wj/pluto_2.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] MSP (ESP emulation) listening on TCP port 5762
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9102 ...
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] EEPROM: /tmp/pluto_hybrid_lr2t78wj/pluto_3.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] MSP (ESP emulation) listening on TCP port 5763
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9103 ...
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] EEPROM: /tmp/pluto_hybrid_lr2t78wj/pluto_1.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] MSP (ESP emulation) listening on TCP port 5761
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9101 ...
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] EEPROM: /tmp/pluto_hybrid_lr2t78wj/pluto_0.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] MSP (ESP emulation) listening on TCP port 5760
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9100 ...
+[parameter_bridge-2] [INFO] [1796476219.364391870] [clock_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[gz_server-1] [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/tmp/pluto_hybrid_lr2t78wj/pluto_arena_profile.sdf[0m[1;32m].[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/pluto_arena/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/pluto_arena/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/pluto_arena/remove[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/pluto_arena/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/pluto_arena/light_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/pluto_arena/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/enable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/enable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/disable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/disable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/visual_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/visual_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/wheel_slip[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/wheel_slip/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoaded level [[0m[1;32mdefault[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world controls on [[0m[1;32m/world/pluto_arena[0m[1;32m/control], [[0m[1;32m/world/pluto_arena[0m[1;32m/control/state] and [[0m[1;32m/world/pluto_arena[0m[1;32m/playback/control][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing GUI information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mgui/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mWorld [[0m[1;32mpluto_arena[0m[1;32m] initialized with [[0m[1;32m4ms[0m[1;32m] physics profile.[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world SDF generation service on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mgenerate_world_sdf[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world names on [[0m[1;32m/gazebo/worlds[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path add service on [[0m[1;32m/gazebo/resource_paths/add[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path get service on [[0m[1;32m/gazebo/resource_paths/get[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path resolve service on [[0m[1;32m/gazebo/resource_paths/resolve[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource paths published on [[0m[1;32m/gazebo/resource_paths[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServer control service on [[0m[1;32m/server_control[0m[1;32m].[0m[1;32m[0m
+[safety_monitor-9] [INFO] [1796476219.685586963] [safety_monitor]: separation monitor: land < 0.25 m pred, freeze < 0.5 m, release > 0.55 m, cohesion > 1.5 m (pred > 1.8 m)
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file::/ComponentInspector/ComponentInspector.qml:251:3: QML Dialog: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file::/WorldStats/WorldStats.qml:53:3: QML RowLayout: Binding loop detected for property "x"[0m[1;33m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mFound no publishers on /stats, adding root stats topic[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mFound no publishers on /clock, adding root clock topic[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing scene information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mscene/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing graph information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mscene/graph[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing full state on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mstate[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing full state (async) on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mstate_async[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing scene information on [[0m[1;32m/world/pluto_arena/scene/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing entity deletions on [[0m[1;32m/world/pluto_arena/scene/deletion[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing state changes on [[0m[1;32m/world/pluto_arena/state[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing pose messages on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mpose/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing dynamic pose messages on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mdynamic_pose/info[0m[1;32m][0m[1;32m[0m
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_gui-4] pci id for fd 116: 10de:1e07, driver (null)
+[gz_gui-4] pci id for fd 117: 10de:1e07, driver (null)
+[gz_gui-4] libEGL warning: egl: failed to create dri2 screen
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_gui-4] pci id for fd 116: 10de:1e07, driver (null)
+[gz_gui-4] pci id for fd 117: 10de:1e07, driver (null)
+[gz_gui-4] libEGL warning: egl: failed to create dri2 screen
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_server-1] pci id for fd 63: 10de:1e07, driver (null)
+[gz_server-1] pci id for fd 64: 10de:1e07, driver (null)
+[gz_server-1] libEGL warning: egl: failed to create dri2 screen
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_server-1] pci id for fd 63: 10de:1e07, driver (null)
+[gz_server-1] pci id for fd 64: 10de:1e07, driver (null)
+[gz_server-1] libEGL warning: egl: failed to create dri2 screen
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_server-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[gz_server-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[INFO] [create-10]: process started with pid [498484]
+[INFO] [parameter_bridge-11]: process started with pid [498485]
+[INFO] [gt_pose_source.py-12]: process started with pid [498486]
+[INFO] [drone_manager-13]: process started with pid [498487]
+[INFO] [create-14]: process started with pid [498488]
+[INFO] [parameter_bridge-15]: process started with pid [498489]
+[INFO] [gt_pose_source.py-16]: process started with pid [498490]
+[INFO] [drone_manager-17]: process started with pid [498491]
+[INFO] [create-18]: process started with pid [498492]
+[INFO] [parameter_bridge-19]: process started with pid [498493]
+[INFO] [gt_pose_source.py-20]: process started with pid [498494]
+[INFO] [drone_manager-21]: process started with pid [498495]
+[INFO] [create-22]: process started with pid [498496]
+[INFO] [parameter_bridge-23]: process started with pid [498503]
+[INFO] [gt_pose_source.py-24]: process started with pid [498504]
+[INFO] [drone_manager-25]: process started with pid [498505]
+[INFO] [image_bridge-26]: process started with pid [498506]
+[INFO] [overhead_camera_distortion.py-27]: process started with pid [498507]
+[INFO] [aruco_pose_estimator-28]: process started with pid [498508]
+[INFO] [formation_evaluator-29]: process started with pid [498509]
+[parameter_bridge-19] [INFO] [1796476222.422033162] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/imu (gz.msgs.IMU) -> /pluto_1/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-19] [INFO] [1796476222.425775311] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/ground_truth/odom (gz.msgs.Odometry) -> /pluto_1/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-15] [INFO] [1796476222.432130870] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/imu (gz.msgs.IMU) -> /pluto_3/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-15] [INFO] [1796476222.435536414] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/ground_truth/odom (gz.msgs.Odometry) -> /pluto_3/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-15] [INFO] [1796476222.437368151] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/tof (gz.msgs.LaserScan) -> /pluto_3/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476222.441334359] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/imu (gz.msgs.IMU) -> /pluto_2/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476222.445816369] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/imu (gz.msgs.IMU) -> /pluto_0/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476222.446106371] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/ground_truth/odom (gz.msgs.Odometry) -> /pluto_2/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476222.448618488] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/ground_truth/odom (gz.msgs.Odometry) -> /pluto_0/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476222.448838067] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/tof (gz.msgs.LaserScan) -> /pluto_2/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476222.450427824] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/tof (gz.msgs.LaserScan) -> /pluto_0/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-19] [INFO] [1796476222.527021696] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/tof (gz.msgs.LaserScan) -> /pluto_1/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[create-10] [INFO] [1796476222.605787120] [spawn_pluto_2]: Entity creation successful.
+[create-14] [INFO] [1796476222.705978270] [spawn_pluto_3]: Entity creation successful.
+[INFO] [create-10]: process has finished cleanly [pid 498484]
+[create-22] [INFO] [1796476222.806104908] [spawn_pluto_0]: Entity creation successful.
+[INFO] [create-14]: process has finished cleanly [pid 498488]
+[drone_manager-17] [INFO] [1796476222.888424242] [pluto_3.drone_manager]: pluto_3: MSP 127.0.0.1:5763
+[drone_manager-17] [INFO] [1796476222.889750448] [pluto_3.drone_manager]: MSP connected
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_2[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9102[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[create-18] [INFO] [1796476222.906502387] [spawn_pluto_1]: Entity creation successful.
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_2/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_2/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_2/pose[0m[1;32m][0m[1;32m[0m
+[INFO] [create-22]: process has finished cleanly [pid 498496]
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_3[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9103[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_3/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_3/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_3/pose[0m[1;32m][0m[1;32m[0m
+[INFO] [create-18]: process has finished cleanly [pid 498492]
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_0[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9100[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_0/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_0/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_0/pose[0m[1;32m][0m[1;32m[0m
+[drone_manager-25] [INFO] [1796476223.042587955] [pluto_0.drone_manager]: pluto_0: MSP 127.0.0.1:5760
+[drone_manager-25] [INFO] [1796476223.042895228] [pluto_0.drone_manager]: MSP connected
+[drone_manager-13] [INFO] [1796476223.074690942] [pluto_2.drone_manager]: pluto_2: MSP 127.0.0.1:5762
+[drone_manager-13] [INFO] [1796476223.075274856] [pluto_2.drone_manager]: MSP connected
+[formation_evaluator-29] [INFO] [1796476223.081606054] [formation_evaluator]: evaluator: [2, 3, 1, 0], scoring phases ['transit', 'wave', 'hold'], tolerance 0.1 m -> /home/aero/pluto_runs/run_20261205_184023*
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_1[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9101[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_1/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_1/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_1/pose[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_2[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] Gazebo bridge connected (sim time 0.400 s, dt 4000 us)
+[magis_sitl_2-5] [magis_sitl 2 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_3[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_0[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] Gazebo bridge connected (sim time 0.400 s, dt 4000 us)
+[magis_sitl_3-6] [magis_sitl 3 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] Gazebo bridge connected (sim time 0.400 s, dt 4000 us)
+[magis_sitl_0-8] [magis_sitl 0 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_1[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] Gazebo bridge connected (sim time 0.400 s, dt 4000 us)
+[magis_sitl_1-7] [magis_sitl 1 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[magis_sitl_3-6] [magis_sitl 3 t=2.074] MSP client connected from 127.0.0.1:36266
+[magis_sitl_2-5] [magis_sitl 2 t=2.074] MSP client connected from 127.0.0.1:41790
+[magis_sitl_0-8] [magis_sitl 0 t=2.074] MSP client connected from 127.0.0.1:59306
+[magis_sitl_1-7] [magis_sitl 1 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_1-7] [magis_sitl 1 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_1-7] [magis_sitl 1 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_0-8] [magis_sitl 0 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_3-6] [magis_sitl 3 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_0-8] [magis_sitl 0 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_0-8] [magis_sitl 0 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_3-6] [magis_sitl 3 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_3-6] [magis_sitl 3 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_2-5] [magis_sitl 2 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_2-5] [magis_sitl 2 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_2-5] [magis_sitl 2 t=4.629] RX link UP (firmware failsafe view)
+[aruco_pose_estimator-28] [INFO] [1796476223.192540852] [aruco_pose_estimator]: Loaded RunCam intrinsics from /home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/share/pluto_aruco/config/runcam_intrinsics_v3.npz: fx=621.9, fy=621.4, D=[-0.07666836731722351, -0.0461304638838554, 0.010390014562243807, -0.000788909592028403, 0.042419944207427396]
+[aruco_pose_estimator-28] [INFO] [1796476223.208731837] [aruco_pose_estimator]: ArUco DICT_4X4_50, marker 10.0 cm, ids [2, 3, 1, 0] -> /pluto_N/camera_pose; floor_locking=True; optical_flow=True
+[drone_manager-21] [INFO] [1796476223.213941927] [pluto_1.drone_manager]: pluto_1: MSP 127.0.0.1:5761
+[drone_manager-21] [INFO] [1796476223.214367375] [pluto_1.drone_manager]: MSP connected
+[magis_sitl_1-7] [magis_sitl 1 t=4.629] MSP client connected from 127.0.0.1:52304
+[magis_sitl_2-5] [magis_sitl 2 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_3-6] [magis_sitl 3 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_0-8] [magis_sitl 0 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_1-7] [magis_sitl 1 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_1-7] [magis_sitl 1 t=4.859] RX link UP (firmware failsafe view)
+[magis_sitl_3-6] [magis_sitl 3 t=4.859] RX link UP (firmware failsafe view)
+[overhead_camera_distortion.py-27] [INFO] [1796476223.499024666] [overhead_camera_distortion]: plumb_bob D=[-0.07666836731722351, -0.0461304638838554, 0.010390014562243807, -0.000788909592028403, 0.042419944207427396]: 1440x912 pinhole -> 1280x720 /ceiling_camera/image
+[magis_sitl_2-5] [magis_sitl 2 t=4.875] RX link UP (firmware failsafe view)
+[aruco_pose_estimator-28] [INFO] [1796476223.681246337] [aruco_pose_estimator]: [Floor Lock] Locked arena coordinate frame! Camera XYZ: [1.506 1.497 3.043] m | RMS: 0.19 px
+[magis_sitl_0-8] [magis_sitl 0 t=7.631] RX link UP (firmware failsafe view)
+[formation_evaluator-29] [INFO] [1796476235.340884387] [formation_evaluator]: phase: ready
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[parameter_bridge-19] [INFO] [1796476239.802083552] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [magis_sitl_3-6]: process has died [pid 498318, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 3 --msp-port 5763 --sim-port 9103 --eeprom /tmp/pluto_hybrid_lr2t78wj/pluto_3.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_lr2t78wj/pluto_3.faults'].
+[ERROR] [magis_sitl_0-8]: process has died [pid 498320, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 0 --msp-port 5760 --sim-port 9100 --eeprom /tmp/pluto_hybrid_lr2t78wj/pluto_0.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_lr2t78wj/pluto_0.faults'].
+[ERROR] [magis_sitl_2-5]: process has died [pid 498317, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 2 --msp-port 5762 --sim-port 9102 --eeprom /tmp/pluto_hybrid_lr2t78wj/pluto_2.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_lr2t78wj/pluto_2.faults'].
+[ERROR] [magis_sitl_1-7]: process has died [pid 498319, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 1 --msp-port 5761 --sim-port 9101 --eeprom /tmp/pluto_hybrid_lr2t78wj/pluto_1.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_lr2t78wj/pluto_1.faults'].
+[parameter_bridge-23] [INFO] [1796476239.802095082] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-26] [INFO] [1796476239.802069611] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-15] [INFO] [1796476239.802100902] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-3] [INFO] [1796476239.802188176] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1796476239.802339072] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [formation_evaluator-29]: sending signal 'SIGINT' to process[formation_evaluator-29]
+[INFO] [aruco_pose_estimator-28]: sending signal 'SIGINT' to process[aruco_pose_estimator-28]
+[INFO] [overhead_camera_distortion.py-27]: sending signal 'SIGINT' to process[overhead_camera_distortion.py-27]
+[INFO] [image_bridge-26]: sending signal 'SIGINT' to process[image_bridge-26]
+[INFO] [drone_manager-25]: sending signal 'SIGINT' to process[drone_manager-25]
+[INFO] [gt_pose_source.py-24]: sending signal 'SIGINT' to process[gt_pose_source.py-24]
+[INFO] [parameter_bridge-23]: sending signal 'SIGINT' to process[parameter_bridge-23]
+[INFO] [drone_manager-21]: sending signal 'SIGINT' to process[drone_manager-21]
+[INFO] [gt_pose_source.py-20]: sending signal 'SIGINT' to process[gt_pose_source.py-20]
+[ERROR] [gt_pose_source.py-24]: process has died [pid 498504, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_0 --params-file /tmp/launch_params_qawpf0k9 -r pose:=gt_pose'].
+[INFO] [parameter_bridge-19]: sending signal 'SIGINT' to process[parameter_bridge-19]
+[ERROR] [overhead_camera_distortion.py-27]: process has died [pid 498507, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/overhead_camera_distortion.py --ros-args --params-file /tmp/launch_params_djgn53yq'].
+[INFO] [drone_manager-17]: sending signal 'SIGINT' to process[drone_manager-17]
+[INFO] [gt_pose_source.py-16]: sending signal 'SIGINT' to process[gt_pose_source.py-16]
+[ERROR] [gt_pose_source.py-20]: process has died [pid 498494, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_1 --params-file /tmp/launch_params_l3srr_4z -r pose:=gt_pose'].
+[INFO] [parameter_bridge-15]: sending signal 'SIGINT' to process[parameter_bridge-15]
+[INFO] [drone_manager-13]: sending signal 'SIGINT' to process[drone_manager-13]
+[INFO] [gt_pose_source.py-12]: sending signal 'SIGINT' to process[gt_pose_source.py-12]
+[ERROR] [drone_manager-17]: process has died [pid 498491, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_3 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_6lmb_xlv -r pose:=camera_pose'].
+[INFO] [parameter_bridge-11]: sending signal 'SIGINT' to process[parameter_bridge-11]
+[ERROR] [gt_pose_source.py-16]: process has died [pid 498490, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_3 --params-file /tmp/launch_params_a136pl8f -r pose:=gt_pose'].
+[INFO] [safety_monitor-9]: sending signal 'SIGINT' to process[safety_monitor-9]
+[ERROR] [drone_manager-13]: process has died [pid 498487, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_2 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_cxx2m9qe -r pose:=camera_pose'].
+[ERROR] [gt_pose_source.py-12]: process has died [pid 498486, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_2 --params-file /tmp/launch_params_9lymq4my -r pose:=gt_pose'].
+[INFO] [gz_gui-4]: sending signal 'SIGINT' to process[gz_gui-4]
+[ERROR] [safety_monitor-9]: process has died [pid 498321, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_swarm_planner/lib/pluto_swarm_planner/safety_monitor --ros-args --params-file /tmp/launch_params_1hhse6es'].
+[INFO] [image_bridge-3]: sending signal 'SIGINT' to process[image_bridge-3]
+[INFO] [parameter_bridge-2]: sending signal 'SIGINT' to process[parameter_bridge-2]
+[INFO] [gz_server-1]: sending signal 'SIGINT' to process[gz_server-1]
+[parameter_bridge-11] [INFO] [1796476239.802502239] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[formation_evaluator-29] [WARN] [1796476239.803722410] [formation_evaluator]: no scored samples (phase ended 'ready') -> /home/aero/pluto_runs/run_20261205_184023_summary.json
+[formation_evaluator-29] Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[formation_evaluator-29] Traceback (most recent call last):
+[formation_evaluator-29]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_sim_tools/lib/pluto_sim_tools/formation_evaluator", line 33, in <module>
+[formation_evaluator-29]     sys.exit(load_entry_point('pluto-sim-tools', 'console_scripts', 'formation_evaluator')())
+[formation_evaluator-29]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[formation_evaluator-29]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_sim_tools/pluto_sim_tools/formation_evaluator.py", line 258, in main
+[formation_evaluator-29]     n.destroy_node()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1958, in destroy_node
+[formation_evaluator-29]     self.destroy_subscription(self._subscriptions[0])
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1854, in destroy_subscription
+[formation_evaluator-29]     subscription.destroy()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/subscription.py", line 101, in destroy
+[formation_evaluator-29]     self.handle.destroy_when_not_in_use()
+[formation_evaluator-29] KeyboardInterrupt
+[image_bridge-26] [INFO] [1796476239.838025167] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[drone_manager-25] Traceback (most recent call last):
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-25]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-25]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1355, in main
+[drone_manager-25]     node.destroy_node()
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 248, in destroy_node
+[drone_manager-25]     return super().destroy_node()
+[drone_manager-25]            ^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-25]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1962, in destroy_node
+[drone_manager-25]     self.destroy_service(self._services[0])
+[drone_manager-25]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1886, in destroy_service
+[drone_manager-25]     service.destroy()
+[drone_manager-25]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/service.py", line 123, in destroy
+[drone_manager-25]     self.__service.destroy_when_not_in_use()
+[drone_manager-25] KeyboardInterrupt
+[parameter_bridge-23] [INFO] [1796476239.850989532] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[drone_manager-21] Traceback (most recent call last):
+[drone_manager-21]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-21]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-21]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1347, in main
+[drone_manager-21]     ex.spin()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 367, in spin
+[drone_manager-21]     self._spin_once_impl()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[drone_manager-21]     raise handler.exception()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[drone_manager-21]     result = coro.send(None)
+[drone_manager-21]              ^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[drone_manager-21]     call_coroutine = take_from_wait_list(entity)
+[drone_manager-21]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[drone_manager-21]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[drone_manager-21]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[drone_manager-21] Error in sys.excepthook:
+[drone_manager-21] Traceback (most recent call last):
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 228, in partial_apport_excepthook
+[drone_manager-21]     return apport_excepthook(binary, exc_type, exc_obj, exc_tb)
+[drone_manager-21]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 66, in apport_excepthook
+[drone_manager-21]     import apport.report
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport/__init__.py", line 7, in <module>
+[drone_manager-21]     from apport.packaging_impl import impl as packaging
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 33, in <module>
+[drone_manager-21]     impl = load_packaging_implementation()
+[drone_manager-21]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 27, in load_packaging_implementation
+[drone_manager-21]     module = importlib.import_module(
+[drone_manager-21]              ^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+[drone_manager-21]     return _bootstrap._gcd_import(name[level:], package, level)
+[drone_manager-21]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/apt_dpkg.py", line 29, in <module>
+[drone_manager-21]     import gzip
+[drone_manager-21]   File "<frozen importlib._bootstrap>", line 1357, in _find_and_load
+[drone_manager-21]   File "<frozen importlib._bootstrap>", line 421, in __exit__
+[drone_manager-21]   File "<frozen importlib._bootstrap>", line 378, in release
+[drone_manager-21] KeyboardInterrupt
+[drone_manager-21] 
+[drone_manager-21] Original exception was:
+[drone_manager-21] Traceback (most recent call last):
+[drone_manager-21]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-21]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-21]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1347, in main
+[drone_manager-21]     ex.spin()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 367, in spin
+[drone_manager-21]     self._spin_once_impl()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[drone_manager-21]     raise handler.exception()
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[drone_manager-21]     result = coro.send(None)
+[drone_manager-21]              ^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[drone_manager-21]     call_coroutine = take_from_wait_list(entity)
+[drone_manager-21]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[drone_manager-21]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[drone_manager-21]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-21] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[parameter_bridge-19] [INFO] [1796476239.863693027] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[aruco_pose_estimator-28] Traceback (most recent call last):
+[aruco_pose_estimator-28]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/lib/pluto_aruco/aruco_pose_estimator", line 33, in <module>
+[aruco_pose_estimator-28]     sys.exit(load_entry_point('pluto-aruco', 'console_scripts', 'aruco_pose_estimator')())
+[aruco_pose_estimator-28]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[aruco_pose_estimator-28]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_aruco/pluto_aruco/aruco_pose_estimator.py", line 389, in main
+[aruco_pose_estimator-28]     cv2.destroyAllWindows()
+[aruco_pose_estimator-28] KeyboardInterrupt
+[parameter_bridge-15] [INFO] [1796476239.874045755] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-11] [INFO] [1796476239.883309087] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-3] [INFO] [1796476239.904573286] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1796476239.907599891] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [formation_evaluator-29]: process has died [pid 498509, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_sim_tools/lib/pluto_sim_tools/formation_evaluator --ros-args --params-file /tmp/launch_params_zkaxv284'].
+[ERROR] [drone_manager-25]: process has died [pid 498505, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_0 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_h3kq7x5x -r pose:=camera_pose'].
+[INFO] [parameter_bridge-23]: process has finished cleanly [pid 498503]
+[INFO] [parameter_bridge-11]: process has finished cleanly [pid 498485]
+[INFO] [parameter_bridge-19]: process has finished cleanly [pid 498493]
+[ERROR] [aruco_pose_estimator-28]: process has died [pid 498508, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/lib/pluto_aruco/aruco_pose_estimator --ros-args -r __node:=aruco_pose_estimator --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/share/pluto_aruco/config/ceiling_runcam5_sim.yaml --params-file /tmp/launch_params_jgw_8m2k'].
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 498314]
+[INFO] [parameter_bridge-15]: process has finished cleanly [pid 498489]
+[INFO] [image_bridge-26]: process has finished cleanly [pid 498506]
+[INFO] [image_bridge-3]: process has finished cleanly [pid 498315]
+[ERROR] [drone_manager-21]: process has died [pid 498495, exit code 1, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_1 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_ip2yvki0 -r pose:=camera_pose'].
+[INFO] [gz_server-1]: process has finished cleanly [pid 498313]
+[INFO] [gz_gui-4]: process has finished cleanly [pid 498316]
+
+===== 2026-12-05T18:40:41 $ ros2 launch pluto_gz_sim hybrid.launch.py hardware:=false hardware_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/hardware_config.yaml sim_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/sim_config.yaml hardware_params:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/altitude_hardware.yaml camera_config:=/home/aero/.ros/pluto_gcs/runs/20261205-184018/camera_config.yaml camera_device:=/dev/video0 camera_window:=false geofence:=/home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml gui:=true gcs_camera:=true spawn_seed:=-1 pad_timeout:=90.0
+[INFO] [launch]: All log files can be found below /home/aero/.ros/log/2026-12-05-18-40-41-679990-aero-MS-7C35-499010
+[INFO] [launch]: Default logging verbosity is set to INFO
+[sim.launch] random_spawn seed=993373 area=2.4 x 2.4 m min_sep=0.7 m random_yaw=True:
+[sim.launch]   maximum pad separation: 1.5 m
+[sim.launch]   usable pad bounds: x=[0.300, 2.690] m, y=[0.385, 2.531] m (checked to z=0.60 m, inset=0.03 m)
+[sim.launch]   pluto_2: x=+2.346 y=+2.315 yaw=+0.849
+[sim.launch]   pluto_3: x=+1.549 y=+2.218 yaw=+0.157
+[sim.launch]   pluto_1: x=+1.748 y=+1.317 yaw=+1.339
+[sim.launch]   pluto_0: x=+2.637 y=+1.207 yaw=-0.965
+[INFO] [gz_server-1]: process started with pid [499014]
+[INFO] [parameter_bridge-2]: process started with pid [499015]
+[INFO] [image_bridge-3]: process started with pid [499016]
+[INFO] [gz_gui-4]: process started with pid [499017]
+[INFO] [magis_sitl_2-5]: process started with pid [499018]
+[INFO] [magis_sitl_3-6]: process started with pid [499019]
+[INFO] [magis_sitl_1-7]: process started with pid [499020]
+[INFO] [magis_sitl_0-8]: process started with pid [499021]
+[INFO] [safety_monitor-9]: process started with pid [499022]
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] EEPROM: /tmp/pluto_hybrid_a3v6godd/pluto_2.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] MSP (ESP emulation) listening on TCP port 5762
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9102 ...
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] EEPROM: /tmp/pluto_hybrid_a3v6godd/pluto_3.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] MSP (ESP emulation) listening on TCP port 5763
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9103 ...
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] EEPROM: /tmp/pluto_hybrid_a3v6godd/pluto_1.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] MSP (ESP emulation) listening on TCP port 5761
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9101 ...
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] Magis V2 SITL, firmware commit 5982032ca1496779fed16fad537efe0bb7ebfd8d, target PRIMUS_V5
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] params loaded from /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] EEPROM: /tmp/pluto_hybrid_a3v6godd/pluto_0.eeprom (existing) mapped at 0x0803f000
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] MSP (ESP emulation) listening on TCP port 5760
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] waiting for Gazebo bridge on 127.0.0.1:9100 ...
+[parameter_bridge-2] [INFO] [1796476241.959840271] [clock_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[gz_server-1] [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/tmp/pluto_hybrid_a3v6godd/pluto_arena_profile.sdf[0m[1;32m].[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/pluto_arena/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/pluto_arena/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/pluto_arena/remove[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/pluto_arena/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/pluto_arena/light_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/pluto_arena/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/pluto_arena/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/enable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/enable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/disable_collision[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/pluto_arena/disable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/visual_config[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/visual_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/wheel_slip[0m[1;32m] (async)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/pluto_arena/wheel_slip/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoaded level [[0m[1;32mdefault[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world controls on [[0m[1;32m/world/pluto_arena[0m[1;32m/control], [[0m[1;32m/world/pluto_arena[0m[1;32m/control/state] and [[0m[1;32m/world/pluto_arena[0m[1;32m/playback/control][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing GUI information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mgui/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mWorld [[0m[1;32mpluto_arena[0m[1;32m] initialized with [[0m[1;32m4ms[0m[1;32m] physics profile.[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world SDF generation service on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mgenerate_world_sdf[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing world names on [[0m[1;32m/gazebo/worlds[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path add service on [[0m[1;32m/gazebo/resource_paths/add[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path get service on [[0m[1;32m/gazebo/resource_paths/get[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource path resolve service on [[0m[1;32m/gazebo/resource_paths/resolve[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mResource paths published on [[0m[1;32m/gazebo/resource_paths[0m[1;32m].[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServer control service on [[0m[1;32m/server_control[0m[1;32m].[0m[1;32m[0m
+[safety_monitor-9] [INFO] [1796476242.275792210] [safety_monitor]: separation monitor: land < 0.25 m pred, freeze < 0.5 m, release > 0.55 m, cohesion > 1.5 m (pred > 1.8 m)
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file::/ComponentInspector/ComponentInspector.qml:251:3: QML Dialog: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:413:17: QML ToolButton: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file:///usr/lib/x86_64-linux-gnu/qt5/qml/QtQuick/Dialogs/DefaultFileDialog.qml:309:21: QML Button: Binding loop detected for property "implicitHeight"[0m[1;33m[0m
+[gz_gui-4] [1;33m[GUI] [Wrn] [Application.cc:908] [0m[1;33m[QT] file::/WorldStats/WorldStats.qml:53:3: QML RowLayout: Binding loop detected for property "x"[0m[1;33m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mFound no publishers on /stats, adding root stats topic[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mFound no publishers on /clock, adding root clock topic[0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing scene information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mscene/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing graph information on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mscene/graph[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing full state on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mstate[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mServing full state (async) on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mstate_async[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing scene information on [[0m[1;32m/world/pluto_arena/scene/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing entity deletions on [[0m[1;32m/world/pluto_arena/scene/deletion[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing state changes on [[0m[1;32m/world/pluto_arena/state[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing pose messages on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mpose/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mPublishing dynamic pose messages on [[0m[1;32m/world/pluto_arena[0m[1;32m/[0m[1;32mdynamic_pose/info[0m[1;32m][0m[1;32m[0m
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_gui-4] pci id for fd 116: 10de:1e07, driver (null)
+[gz_gui-4] pci id for fd 117: 10de:1e07, driver (null)
+[gz_gui-4] libEGL warning: egl: failed to create dri2 screen
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_gui-4] pci id for fd 116: 10de:1e07, driver (null)
+[gz_gui-4] pci id for fd 117: 10de:1e07, driver (null)
+[gz_gui-4] libEGL warning: egl: failed to create dri2 screen
+[gz_server-1] pci id for fd 63: 10de:1e07, driver (null)
+[gz_gui-4] libEGL warning: pci id for fd 115: 10de:1e07, driver (null)
+[gz_gui-4] 
+[gz_server-1] pci id for fd 64: 10de:1e07, driver (null)
+[gz_server-1] libEGL warning: egl: failed to create dri2 screen
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_server-1] pci id for fd 63: 10de:1e07, driver (null)
+[gz_server-1] pci id for fd 64: 10de:1e07, driver (null)
+[gz_server-1] libEGL warning: egl: failed to create dri2 screen
+[gz_server-1] libEGL warning: pci id for fd 61: 10de:1e07, driver (null)
+[gz_server-1] 
+[gz_server-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[gz_server-1] [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[INFO] [create-10]: process started with pid [499163]
+[INFO] [parameter_bridge-11]: process started with pid [499164]
+[INFO] [gt_pose_source.py-12]: process started with pid [499165]
+[INFO] [drone_manager-13]: process started with pid [499166]
+[INFO] [create-14]: process started with pid [499167]
+[INFO] [parameter_bridge-15]: process started with pid [499168]
+[INFO] [gt_pose_source.py-16]: process started with pid [499169]
+[INFO] [drone_manager-17]: process started with pid [499170]
+[INFO] [create-18]: process started with pid [499171]
+[INFO] [parameter_bridge-19]: process started with pid [499172]
+[INFO] [gt_pose_source.py-20]: process started with pid [499173]
+[INFO] [drone_manager-21]: process started with pid [499174]
+[INFO] [create-22]: process started with pid [499175]
+[INFO] [parameter_bridge-23]: process started with pid [499204]
+[INFO] [gt_pose_source.py-24]: process started with pid [499205]
+[INFO] [drone_manager-25]: process started with pid [499206]
+[INFO] [image_bridge-26]: process started with pid [499207]
+[INFO] [overhead_camera_distortion.py-27]: process started with pid [499208]
+[INFO] [aruco_pose_estimator-28]: process started with pid [499209]
+[INFO] [formation_evaluator-29]: process started with pid [499210]
+[parameter_bridge-15] [INFO] [1796476245.012571532] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/imu (gz.msgs.IMU) -> /pluto_3/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-19] [INFO] [1796476245.017137389] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/imu (gz.msgs.IMU) -> /pluto_1/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-19] [INFO] [1796476245.020904524] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/ground_truth/odom (gz.msgs.Odometry) -> /pluto_1/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-19] [INFO] [1796476245.022461818] [bridge_pluto_1]: Creating GZ->ROS Bridge: [/pluto_1/tof (gz.msgs.LaserScan) -> /pluto_1/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476245.028827158] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/imu (gz.msgs.IMU) -> /pluto_2/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476245.033534201] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/ground_truth/odom (gz.msgs.Odometry) -> /pluto_2/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-11] [INFO] [1796476245.035814314] [bridge_pluto_2]: Creating GZ->ROS Bridge: [/pluto_2/tof (gz.msgs.LaserScan) -> /pluto_2/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476245.041156513] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/imu (gz.msgs.IMU) -> /pluto_0/imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476245.045028242] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/ground_truth/odom (gz.msgs.Odometry) -> /pluto_0/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-23] [INFO] [1796476245.047218781] [bridge_pluto_0]: Creating GZ->ROS Bridge: [/pluto_0/tof (gz.msgs.LaserScan) -> /pluto_0/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-15] [INFO] [1796476245.113855471] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/ground_truth/odom (gz.msgs.Odometry) -> /pluto_3/ground_truth/odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-15] [INFO] [1796476245.117375605] [bridge_pluto_3]: Creating GZ->ROS Bridge: [/pluto_3/tof (gz.msgs.LaserScan) -> /pluto_3/tof (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[create-10] [INFO] [1796476245.185261056] [spawn_pluto_2]: Entity creation successful.
+[create-18] [INFO] [1796476245.285427679] [spawn_pluto_1]: Entity creation successful.
+[create-22] [INFO] [1796476245.385845682] [spawn_pluto_0]: Entity creation successful.
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_2[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9102[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[INFO] [create-22]: process has finished cleanly [pid 499175]
+[INFO] [create-18]: process has finished cleanly [pid 499171]
+[INFO] [create-10]: process has finished cleanly [pid 499163]
+[formation_evaluator-29] [INFO] [1796476245.584731069] [formation_evaluator]: evaluator: [2, 3, 1, 0], scoring phases ['transit', 'wave', 'hold'], tolerance 0.1 m -> /home/aero/pluto_runs/run_20261205_184045*
+[drone_manager-17] [INFO] [1796476245.585356244] [pluto_3.drone_manager]: pluto_3: MSP 127.0.0.1:5763
+[drone_manager-17] [INFO] [1796476245.585823623] [pluto_3.drone_manager]: MSP connected
+[formation_evaluator-29] [INFO] [1796476245.586421448] [formation_evaluator]: phase: ready
+[create-14] [INFO] [1796476245.586759942] [spawn_pluto_3]: Entity creation successful.
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_2/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_2/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_2/pose[0m[1;32m][0m[1;32m[0m
+[drone_manager-21] [INFO] [1796476245.608068805] [pluto_1.drone_manager]: MSP connected
+[drone_manager-21] [INFO] [1796476245.609264683] [pluto_1.drone_manager]: pluto_1: MSP 127.0.0.1:5761
+[drone_manager-13] [INFO] [1796476245.611918972] [pluto_2.drone_manager]: MSP connected
+[drone_manager-13] [INFO] [1796476245.611995755] [pluto_2.drone_manager]: pluto_2: MSP 127.0.0.1:5762
+[drone_manager-25] [INFO] [1796476245.626197707] [pluto_0.drone_manager]: MSP connected
+[drone_manager-25] [INFO] [1796476245.626574383] [pluto_0.drone_manager]: pluto_0: MSP 127.0.0.1:5760
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_1[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9101[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_1/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_1/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_1/pose[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_2[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_2-5] [magis_sitl 2 t=0.000] Gazebo bridge connected (sim time 0.180 s, dt 4000 us)
+[magis_sitl_2-5] [magis_sitl 2 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_1[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_1-7] [magis_sitl 1 t=0.000] Gazebo bridge connected (sim time 0.180 s, dt 4000 us)
+[magis_sitl_1-7] [magis_sitl 1 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[magis_sitl_2-5] [magis_sitl 2 t=2.074] MSP client connected from 127.0.0.1:54474
+[magis_sitl_1-7] [magis_sitl 1 t=2.074] MSP client connected from 127.0.0.1:52822
+[magis_sitl_2-5] [magis_sitl 2 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_1-7] [magis_sitl 1 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_1-7] [magis_sitl 1 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_2-5] [magis_sitl 2 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_1-7] [magis_sitl 1 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_2-5] [magis_sitl 2 t=4.629] RX link UP (firmware failsafe view)
+[aruco_pose_estimator-28] [INFO] [1796476245.701228521] [aruco_pose_estimator]: Loaded RunCam intrinsics from /home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/share/pluto_aruco/config/runcam_intrinsics_v3.npz: fx=621.9, fy=621.4, D=[-0.07666836731722351, -0.0461304638838554, 0.010390014562243807, -0.000788909592028403, 0.042419944207427396]
+[INFO] [create-14]: process has finished cleanly [pid 499167]
+[aruco_pose_estimator-28] [INFO] [1796476245.716614621] [aruco_pose_estimator]: ArUco DICT_4X4_50, marker 10.0 cm, ids [2, 3, 1, 0] -> /pluto_N/camera_pose; floor_locking=True; optical_flow=True
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_0[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9100[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_0/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_0/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_0/pose[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_3[0m[1;32m: magis_sitl at [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m9103[0m[1;32m, omega = [0m[1;32m3000[0m[1;32m * duty^[0m[1;32m0.5[0m[1;32m * vbat/[0m[1;32m4.2[0m[1;32m, lockstep [0m[1;32mpipelined (+1 step actuator latency)[0m[1;32m, motor gains [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m [0m[1;32m1[0m[1;32m, wind sigma [0m[1;32m0[0m[1;32m m/s^2 (tau [0m[1;32m1[0m[1;32m s)[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/pluto_3/ground_truth/odom[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/pluto_3/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/pluto_3/pose[0m[1;32m][0m[1;32m[0m
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_0[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_0-8] [magis_sitl 0 t=0.000] Gazebo bridge connected (sim time 0.184 s, dt 4000 us)
+[magis_sitl_0-8] [magis_sitl 0 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[gz_server-1] [1;32m[Msg] [0m[1;32m[PlutoSitlBridge] [0m[1;32mpluto_3[0m[1;32m: connected to magis_sitl, lockstep running[0m
+[magis_sitl_3-6] [magis_sitl 3 t=0.000] Gazebo bridge connected (sim time 0.184 s, dt 4000 us)
+[magis_sitl_3-6] [magis_sitl 3 t=2.074] USART1 opened at 115200 baud (TCP / ESP link)
+[magis_sitl_0-8] [magis_sitl 0 t=2.074] MSP client connected from 127.0.0.1:48328
+[magis_sitl_3-6] [magis_sitl 3 t=2.074] MSP client connected from 127.0.0.1:42384
+[magis_sitl_3-6] [magis_sitl 3 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_0-8] [magis_sitl 0 t=4.289] pwmInit: brushed motors, 20000 Hz PWM, period 1000 counts (0.1% resolution)
+[magis_sitl_3-6] [magis_sitl 3 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_0-8] [magis_sitl 0 t=4.589] firmware init() complete at firmware time 4.589 s
+[magis_sitl_3-6] [magis_sitl 3 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_0-8] [magis_sitl 0 t=4.629] RX link UP (firmware failsafe view)
+[magis_sitl_2-5] [magis_sitl 2 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_1-7] [magis_sitl 1 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_0-8] [magis_sitl 0 t=4.650] RX link DOWN (firmware failsafe view)
+[magis_sitl_3-6] [magis_sitl 3 t=4.650] RX link DOWN (firmware failsafe view)
+[overhead_camera_distortion.py-27] [INFO] [1796476245.952970992] [overhead_camera_distortion]: plumb_bob D=[-0.07666836731722351, -0.0461304638838554, 0.010390014562243807, -0.000788909592028403, 0.042419944207427396]: 1440x912 pinhole -> 1280x720 /ceiling_camera/image
+[magis_sitl_3-6] [magis_sitl 3 t=4.856] RX link UP (firmware failsafe view)
+[magis_sitl_2-5] [magis_sitl 2 t=4.863] RX link UP (firmware failsafe view)
+[magis_sitl_0-8] [magis_sitl 0 t=4.860] RX link UP (firmware failsafe view)
+[magis_sitl_1-7] [magis_sitl 1 t=4.887] RX link UP (firmware failsafe view)
+[aruco_pose_estimator-28] [INFO] [1796476246.693759076] [aruco_pose_estimator]: [Floor Lock] Locked arena coordinate frame! Camera XYZ: [1.506 1.497 3.043] m | RMS: 0.19 px
+[safety_monitor-9] [INFO] [1796476247.268115103] [safety_monitor]: separation restored: releasing freeze
+[safety_monitor-9] [INFO] [1796476249.167479517] [safety_monitor]: separation restored: releasing freeze
+[drone_manager-17] [INFO] [1796476252.404365665] [pluto_3.drone_manager]: Arm requested: setting MSP AUX4 to ARM
+[drone_manager-25] [INFO] [1796476252.404433618] [pluto_0.drone_manager]: Arm requested: setting MSP AUX4 to ARM
+[drone_manager-21] [INFO] [1796476252.404467169] [pluto_1.drone_manager]: Arm requested: setting MSP AUX4 to ARM
+[drone_manager-13] [INFO] [1796476252.404764981] [pluto_2.drone_manager]: Arm requested: setting MSP AUX4 to ARM
+[drone_manager-25] [INFO] [1796476252.512988831] [pluto_0.drone_manager]: takeoff: open loop height -0.01 / target 0.60 m, throttle 1600, roll 1554, pitch 1462, fw alt -0.01 m, vario +0.00 m/s, ToF none, camera (+2.71, +1.19, -0.07), XY hold on
+[drone_manager-13] [INFO] [1796476252.513107986] [pluto_2.drone_manager]: takeoff: open loop height -0.03 / target 0.60 m, throttle 1600, roll 1500, pitch 1500, fw alt -0.03 m, vario +0.00 m/s, ToF none, camera (+2.42, +2.38, -0.09), XY hold on
+[drone_manager-17] [INFO] [1796476252.514011122] [pluto_3.drone_manager]: takeoff: open loop height 0.04 / target 0.60 m, throttle 1600, roll 1500, pitch 1500, fw alt 0.04 m, vario +0.00 m/s, ToF none, camera (+1.55, +2.28, -0.10), XY hold on
+[drone_manager-21] [INFO] [1796476252.571898510] [pluto_1.drone_manager]: takeoff: open loop height -0.01 / target 0.60 m, throttle 1600, roll 1500, pitch 1500, fw alt -0.01 m, vario +0.00 m/s, ToF none, camera (+1.77, +1.30, -0.11), XY hold on
+[drone_manager-25] [INFO] [1796476253.032108323] [pluto_0.drone_manager]: takeoff: open loop height 0.10 / target 0.60 m, throttle 1600, roll 1506, pitch 1495, fw alt 0.10 m, vario +0.40 m/s, ToF none, camera (+2.67, +1.19, 0.13), XY hold on
+[drone_manager-17] [INFO] [1796476253.032318402] [pluto_3.drone_manager]: takeoff: open loop height 0.18 / target 0.60 m, throttle 1600, roll 1508, pitch 1492, fw alt 0.18 m, vario +0.40 m/s, ToF none, camera (+1.56, +2.29, 0.11), XY hold on
+[drone_manager-13] [INFO] [1796476253.032840353] [pluto_2.drone_manager]: takeoff: open loop height 0.18 / target 0.60 m, throttle 1600, roll 1507, pitch 1495, fw alt 0.18 m, vario +0.41 m/s, ToF none, camera (+2.41, +2.39, 0.11), XY hold on
+[drone_manager-21] [INFO] [1796476253.092162026] [pluto_1.drone_manager]: takeoff: open loop height 0.16 / target 0.60 m, throttle 1600, roll 1508, pitch 1492, fw alt 0.16 m, vario +0.40 m/s, ToF none, camera (+1.77, +1.31, 0.11), XY hold on
+[drone_manager-25] [INFO] [1796476253.532447138] [pluto_0.drone_manager]: takeoff: fw alt height 0.33 / target 0.60 m, throttle 1600, roll 1466, pitch 1524, fw alt 0.33 m, vario +0.38 m/s, ToF none, camera (+2.56, +1.19, 0.36), XY hold on
+[drone_manager-17] [INFO] [1796476253.552051772] [pluto_3.drone_manager]: takeoff: fw alt height 0.44 / target 0.60 m, throttle 1596, roll 1504, pitch 1492, fw alt 0.44 m, vario +0.38 m/s, ToF none, camera (+1.57, +2.29, 0.34), XY hold on
+[drone_manager-13] [INFO] [1796476253.552163846] [pluto_2.drone_manager]: takeoff: fw alt height 0.49 / target 0.60 m, throttle 1566, roll 1508, pitch 1497, fw alt 0.49 m, vario +0.38 m/s, ToF none, camera (+2.41, +2.39, 0.33), XY hold on
+[drone_manager-21] [INFO] [1796476253.592565803] [pluto_1.drone_manager]: takeoff: fw alt height 0.40 / target 0.60 m, throttle 1600, roll 1508, pitch 1492, fw alt 0.40 m, vario +0.37 m/s, ToF none, camera (+1.76, +1.32, 0.32), XY hold on
+[drone_manager-13] [INFO] [1796476253.751962788] [pluto_2.drone_manager]: baro take-off complete (fw alt 0.57 m): waiting for the pose source
+[drone_manager-13] [INFO] [1796476253.752589614] [pluto_2.drone_manager]: pose acquired at (+2.41, +2.39, 0.39): FLYING
+[drone_manager-17] [INFO] [1796476253.831861284] [pluto_3.drone_manager]: baro take-off complete (fw alt 0.57 m): waiting for the pose source
+[drone_manager-17] [INFO] [1796476253.832653707] [pluto_3.drone_manager]: pose acquired at (+1.57, +2.29, 0.45): FLYING
+[drone_manager-21] [INFO] [1796476253.892302762] [pluto_1.drone_manager]: baro take-off complete (fw alt 0.56 m): waiting for the pose source
+[drone_manager-21] [INFO] [1796476253.893056673] [pluto_1.drone_manager]: pose acquired at (+1.76, +1.31, 0.44): FLYING
+[drone_manager-25] [INFO] [1796476254.011954778] [pluto_0.drone_manager]: baro take-off complete (fw alt 0.58 m): waiting for the pose source
+[drone_manager-25] [INFO] [1796476254.012818943] [pluto_0.drone_manager]: pose acquired at (+2.51, +1.19, 0.54): FLYING
+[formation_evaluator-29] [INFO] [1796476259.299720805] [formation_evaluator]: phase: transit
+[formation_evaluator-29] [INFO] [1796476277.298230880] [formation_evaluator]: phase: wave
+[formation_evaluator-29] [INFO] [1796476292.298501956] [formation_evaluator]: phase: transit
+[formation_evaluator-29] [INFO] [1796476300.300045402] [formation_evaluator]: phase: wave
+[formation_evaluator-29] [INFO] [1796476315.301144326] [formation_evaluator]: phase: land
+[drone_manager-25] [INFO] [1796476322.592276145] [pluto_0.drone_manager]: barometer touchdown: disarming
+[drone_manager-17] [INFO] [1796476322.632843169] [pluto_3.drone_manager]: barometer touchdown: disarming
+[drone_manager-21] [INFO] [1796476322.652546534] [pluto_1.drone_manager]: barometer touchdown: disarming
+[drone_manager-13] [INFO] [1796476322.872412979] [pluto_2.drone_manager]: barometer touchdown: disarming
+[formation_evaluator-29] [INFO] [1796476323.127752234] [formation_evaluator]: phase: done
+[formation_evaluator-29] [INFO] [1796476323.608833222] [formation_evaluator]: RESULT run_20261205_184045: e_tot RMS xy 4.3 cm, z 5.4 cm, p95 11.2 cm, within 10 cm 88.9 %, e_loc RMS xy 4.1 z 0.8 cm, min sep 0.575 m, LOST 0, freeze 2 -> /home/aero/pluto_runs/run_20261205_184045_summary.json
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[parameter_bridge-23] [INFO] [1796476325.487882783] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [magis_sitl_0-8]: process has died [pid 499021, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 0 --msp-port 5760 --sim-port 9100 --eeprom /tmp/pluto_hybrid_a3v6godd/pluto_0.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_a3v6godd/pluto_0.faults'].
+[ERROR] [magis_sitl_3-6]: process has died [pid 499019, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 3 --msp-port 5763 --sim-port 9103 --eeprom /tmp/pluto_hybrid_a3v6godd/pluto_3.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_a3v6godd/pluto_3.faults'].
+[ERROR] [magis_sitl_1-7]: process has died [pid 499020, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 1 --msp-port 5761 --sim-port 9101 --eeprom /tmp/pluto_hybrid_a3v6godd/pluto_1.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_a3v6godd/pluto_1.faults'].
+[ERROR] [magis_sitl_2-5]: process has died [pid 499018, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/lib/magis_v2_sitl/magis_sitl --instance 2 --msp-port 5762 --sim-port 9102 --eeprom /tmp/pluto_hybrid_a3v6godd/pluto_2.eeprom --params /home/aero/drona/new1/udankhatola/install-symlink/magis_v2_sitl/share/magis_v2_sitl/config/sitl_sensors.yaml --debug-period 0 --fault-file /tmp/pluto_hybrid_a3v6godd/pluto_2.faults'].
+[parameter_bridge-15] [INFO] [1796476325.487917264] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-26] [INFO] [1796476325.487888023] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-11] [INFO] [1796476325.487936725] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[gt_pose_source.py-20] Exception ignored in: <function Future.__del__ at 0x70dc1a344c20>
+[gt_pose_source.py-20] Traceback (most recent call last):
+[gt_pose_source.py-20]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 56, in __del__
+[gt_pose_source.py-20]     if self._exception is not None and not self._exception_fetched:
+[gt_pose_source.py-20]        ^^^^^^^^^^^^^^^
+[gt_pose_source.py-20] AttributeError: 'Task' object has no attribute '_exception'
+[INFO] [formation_evaluator-29]: sending signal 'SIGINT' to process[formation_evaluator-29]
+[INFO] [aruco_pose_estimator-28]: sending signal 'SIGINT' to process[aruco_pose_estimator-28]
+[INFO] [overhead_camera_distortion.py-27]: sending signal 'SIGINT' to process[overhead_camera_distortion.py-27]
+[INFO] [image_bridge-26]: sending signal 'SIGINT' to process[image_bridge-26]
+[INFO] [drone_manager-25]: sending signal 'SIGINT' to process[drone_manager-25]
+[INFO] [gt_pose_source.py-24]: sending signal 'SIGINT' to process[gt_pose_source.py-24]
+[INFO] [parameter_bridge-23]: sending signal 'SIGINT' to process[parameter_bridge-23]
+[INFO] [drone_manager-21]: sending signal 'SIGINT' to process[drone_manager-21]
+[INFO] [gt_pose_source.py-20]: sending signal 'SIGINT' to process[gt_pose_source.py-20]
+[ERROR] [gt_pose_source.py-24]: process has died [pid 499205, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_0 --params-file /tmp/launch_params_52bmjmec -r pose:=gt_pose'].
+[INFO] [parameter_bridge-19]: sending signal 'SIGINT' to process[parameter_bridge-19]
+[INFO] [drone_manager-17]: sending signal 'SIGINT' to process[drone_manager-17]
+[INFO] [gt_pose_source.py-16]: sending signal 'SIGINT' to process[gt_pose_source.py-16]
+[ERROR] [gt_pose_source.py-20]: process has died [pid 499173, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_1 --params-file /tmp/launch_params_xgyky9rx -r pose:=gt_pose'].
+[ERROR] [drone_manager-21]: process has died [pid 499174, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_1 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_pbutcn06 -r pose:=camera_pose'].
+[INFO] [parameter_bridge-15]: sending signal 'SIGINT' to process[parameter_bridge-15]
+[INFO] [drone_manager-13]: sending signal 'SIGINT' to process[drone_manager-13]
+[INFO] [gt_pose_source.py-12]: sending signal 'SIGINT' to process[gt_pose_source.py-12]
+[INFO] [parameter_bridge-11]: sending signal 'SIGINT' to process[parameter_bridge-11]
+[ERROR] [gt_pose_source.py-16]: process has died [pid 499169, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_3 --params-file /tmp/launch_params_ukqtq9gt -r pose:=gt_pose'].
+[INFO] [safety_monitor-9]: sending signal 'SIGINT' to process[safety_monitor-9]
+[ERROR] [drone_manager-13]: process has died [pid 499166, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_2 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_4ou0ph4p -r pose:=camera_pose'].
+[ERROR] [gt_pose_source.py-12]: process has died [pid 499165, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py --ros-args -r __node:=gt_pose_source -r __ns:=/pluto_2 --params-file /tmp/launch_params_02ffqtze -r pose:=gt_pose'].
+[INFO] [gz_gui-4]: sending signal 'SIGINT' to process[gz_gui-4]
+[ERROR] [safety_monitor-9]: process has died [pid 499022, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_swarm_planner/lib/pluto_swarm_planner/safety_monitor --ros-args --params-file /tmp/launch_params_hput2paa'].
+[INFO] [image_bridge-3]: sending signal 'SIGINT' to process[image_bridge-3]
+[INFO] [parameter_bridge-2]: sending signal 'SIGINT' to process[parameter_bridge-2]
+[INFO] [gz_server-1]: sending signal 'SIGINT' to process[gz_server-1]
+[parameter_bridge-2] [INFO] [1796476325.488545037] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-3] [INFO] [1796476325.489742811] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-19] [INFO] [1796476325.490739277] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[formation_evaluator-29] Traceback (most recent call last):
+[formation_evaluator-29]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_sim_tools/pluto_sim_tools/formation_evaluator.py", line 252, in main
+[formation_evaluator-29]     rclpy.spin(n)
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[formation_evaluator-29]     executor.spin_once()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[formation_evaluator-29]     self._spin_once_impl(timeout_sec)
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[formation_evaluator-29]     raise handler.exception()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[formation_evaluator-29]     result = coro.send(None)
+[formation_evaluator-29]              ^^^^^^^^^^^^^^^
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[formation_evaluator-29]     call_coroutine = take_from_wait_list(entity)
+[formation_evaluator-29]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[formation_evaluator-29]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[formation_evaluator-29]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[formation_evaluator-29] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[formation_evaluator-29] 
+[formation_evaluator-29] During handling of the above exception, another exception occurred:
+[formation_evaluator-29] 
+[formation_evaluator-29] Traceback (most recent call last):
+[formation_evaluator-29]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_sim_tools/lib/pluto_sim_tools/formation_evaluator", line 33, in <module>
+[formation_evaluator-29]     sys.exit(load_entry_point('pluto-sim-tools', 'console_scripts', 'formation_evaluator')())
+[formation_evaluator-29]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[formation_evaluator-29]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_sim_tools/pluto_sim_tools/formation_evaluator.py", line 258, in main
+[formation_evaluator-29]     n.destroy_node()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1958, in destroy_node
+[formation_evaluator-29]     self.destroy_subscription(self._subscriptions[0])
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1854, in destroy_subscription
+[formation_evaluator-29]     subscription.destroy()
+[formation_evaluator-29]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/subscription.py", line 101, in destroy
+[formation_evaluator-29]     self.handle.destroy_when_not_in_use()
+[formation_evaluator-29] KeyboardInterrupt
+[overhead_camera_distortion.py-27] Traceback (most recent call last):
+[overhead_camera_distortion.py-27]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/overhead_camera_distortion.py", line 126, in <module>
+[overhead_camera_distortion.py-27]     main()
+[overhead_camera_distortion.py-27]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/overhead_camera_distortion.py", line 122, in main
+[overhead_camera_distortion.py-27]     node.destroy_node()
+[overhead_camera_distortion.py-27]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[overhead_camera_distortion.py-27]     self.__node.destroy_when_not_in_use()
+[overhead_camera_distortion.py-27] KeyboardInterrupt
+[image_bridge-26] [INFO] [1796476325.523732037] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[drone_manager-25] Traceback (most recent call last):
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-25]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-25]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1355, in main
+[drone_manager-25]     node.destroy_node()
+[drone_manager-25]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 248, in destroy_node
+[drone_manager-25]     return super().destroy_node()
+[drone_manager-25]            ^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-25]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 1968, in destroy_node
+[drone_manager-25]     self.__node.destroy_when_not_in_use()
+[drone_manager-25] KeyboardInterrupt
+[parameter_bridge-23] [INFO] [1796476325.537960649] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-19] [INFO] [1796476325.551663621] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[drone_manager-17] Traceback (most recent call last):
+[drone_manager-17]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-17]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-17]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1347, in main
+[drone_manager-17]     ex.spin()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 367, in spin
+[drone_manager-17]     self._spin_once_impl()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[drone_manager-17]     raise handler.exception()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[drone_manager-17]     result = coro.send(None)
+[drone_manager-17]              ^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[drone_manager-17]     call_coroutine = take_from_wait_list(entity)
+[drone_manager-17]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[drone_manager-17]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[drone_manager-17]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[drone_manager-17] Error in sys.excepthook:
+[drone_manager-17] Traceback (most recent call last):
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 228, in partial_apport_excepthook
+[drone_manager-17]     return apport_excepthook(binary, exc_type, exc_obj, exc_tb)
+[drone_manager-17]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 66, in apport_excepthook
+[drone_manager-17]     import apport.report
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport/__init__.py", line 7, in <module>
+[drone_manager-17]     from apport.packaging_impl import impl as packaging
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 33, in <module>
+[drone_manager-17]     impl = load_packaging_implementation()
+[drone_manager-17]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 27, in load_packaging_implementation
+[drone_manager-17]     module = importlib.import_module(
+[drone_manager-17]              ^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+[drone_manager-17]     return _bootstrap._gcd_import(name[level:], package, level)
+[drone_manager-17]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/usr/lib/python3/dist-packages/apport/packaging_impl/apt_dpkg.py", line 46, in <module>
+[drone_manager-17]     import urllib.request
+[drone_manager-17]   File "/usr/lib/python3.12/urllib/request.py", line 1417, in <module>
+[drone_manager-17]     class UnknownHandler(BaseHandler):
+[drone_manager-17] KeyboardInterrupt
+[drone_manager-17] 
+[drone_manager-17] Original exception was:
+[drone_manager-17] Traceback (most recent call last):
+[drone_manager-17]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager", line 33, in <module>
+[drone_manager-17]     sys.exit(load_entry_point('pluto-rc-interface', 'console_scripts', 'drone_manager')())
+[drone_manager-17]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_rc_interface/pluto_rc_interface/drone_manager.py", line 1347, in main
+[drone_manager-17]     ex.spin()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 367, in spin
+[drone_manager-17]     self._spin_once_impl()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[drone_manager-17]     raise handler.exception()
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[drone_manager-17]     result = coro.send(None)
+[drone_manager-17]              ^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[drone_manager-17]     call_coroutine = take_from_wait_list(entity)
+[drone_manager-17]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[drone_manager-17]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[drone_manager-17]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[drone_manager-17] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[aruco_pose_estimator-28] Traceback (most recent call last):
+[aruco_pose_estimator-28]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/lib/pluto_aruco/aruco_pose_estimator", line 33, in <module>
+[aruco_pose_estimator-28]     sys.exit(load_entry_point('pluto-aruco', 'console_scripts', 'aruco_pose_estimator')())
+[aruco_pose_estimator-28]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[aruco_pose_estimator-28]   File "/home/aero/drona/new1/udankhatola/build-symlink/pluto_aruco/pluto_aruco/aruco_pose_estimator.py", line 389, in main
+[aruco_pose_estimator-28]     cv2.destroyAllWindows()
+[aruco_pose_estimator-28] KeyboardInterrupt
+[gt_pose_source.py-12] Traceback (most recent call last):
+[gt_pose_source.py-12]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py", line 87, in <module>
+[gt_pose_source.py-12]     main()
+[gt_pose_source.py-12]   File "/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/gt_pose_source.py", line 79, in main
+[gt_pose_source.py-12]     rclpy.spin(n)
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[gt_pose_source.py-12]     executor.spin_once()
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[gt_pose_source.py-12]     self._spin_once_impl(timeout_sec)
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[gt_pose_source.py-12]     raise handler.exception()
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[gt_pose_source.py-12]     result = coro.send(None)
+[gt_pose_source.py-12]              ^^^^^^^^^^^^^^^
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[gt_pose_source.py-12]     call_coroutine = take_from_wait_list(entity)
+[gt_pose_source.py-12]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[gt_pose_source.py-12]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+[gt_pose_source.py-12]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[gt_pose_source.py-12]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[gt_pose_source.py-12] RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)
+[parameter_bridge-15] [INFO] [1796476325.562297071] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-11] [INFO] [1796476325.571718867] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[image_bridge-3] [INFO] [1796476325.594351687] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-2] [INFO] [1796476325.597528143] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [overhead_camera_distortion.py-27]: process has died [pid 499208, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_gz_sim/lib/pluto_gz_sim/overhead_camera_distortion.py --ros-args --params-file /tmp/launch_params_vvj2o6vt'].
+[INFO] [parameter_bridge-23]: process has finished cleanly [pid 499204]
+[INFO] [parameter_bridge-19]: process has finished cleanly [pid 499172]
+[ERROR] [formation_evaluator-29]: process has died [pid 499210, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_sim_tools/lib/pluto_sim_tools/formation_evaluator --ros-args --params-file /tmp/launch_params_uzds17nc'].
+[INFO] [parameter_bridge-2]: process has finished cleanly [pid 499015]
+[INFO] [parameter_bridge-15]: process has finished cleanly [pid 499168]
+[INFO] [parameter_bridge-11]: process has finished cleanly [pid 499164]
+[ERROR] [drone_manager-25]: process has died [pid 499206, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_0 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_ct0i2hcn -r pose:=camera_pose'].
+[INFO] [image_bridge-3]: process has finished cleanly [pid 499016]
+[INFO] [image_bridge-26]: process has finished cleanly [pid 499207]
+[ERROR] [aruco_pose_estimator-28]: process has died [pid 499209, exit code -2, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/lib/pluto_aruco/aruco_pose_estimator --ros-args -r __node:=aruco_pose_estimator --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_aruco/share/pluto_aruco/config/ceiling_runcam5_sim.yaml --params-file /tmp/launch_params_3kgjhng2'].
+[INFO] [gz_server-1]: process has finished cleanly [pid 499014]
+[ERROR] [drone_manager-17]: process has died [pid 499170, exit code 1, cmd '/home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/lib/pluto_rc_interface/drone_manager --ros-args -r __node:=drone_manager -r __ns:=/pluto_3 --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/ekf.yaml --params-file /home/aero/drona/new1/udankhatola/install-symlink/pluto_rc_interface/share/pluto_rc_interface/config/drone_manager.yaml --params-file /tmp/launch_params_ux43s3yt -r pose:=camera_pose'].
+[INFO] [gz_gui-4]: process has finished cleanly [pid 499017]

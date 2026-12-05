@@ -1,0 +1,13 @@
+# Pessimistic profile: ~2x nominal noise, 3x delays and dropouts (doc 04 section 6).
+name: pessimistic
+wifi: {cmd_delay_ms: 90, cmd_jitter_ms: 45, tlm_delay_ms: 90, tlm_jitter_ms: 45, mac_retry_p: 0.15, mac_retry_ms: [2, 15],
+       loss: 0.003, rto_ms: 200, burst_rate_hz: 0.1, burst_ms: [150, 500]}
+imu: {gyro_noise_dps: 0.03, gyro_bias_dps_sigma: 0.6, gyro_bias_rw_dps: 0.06, accel_noise_g: 0.00046, accel_bias_rw_g: 0.0004}
+trim_deg: {mean: 0.0, sigma: 2.0}
+baro: {noise_pa: 3.2, drift_rw_m: 0.04, ground_bias_m: 0.20, ground_scale_m: 0.30}
+camera: {sigma_px: 0.8, size_bias: 0.05, motion_blur_ms: 16, min_side_px: 14, max_tilt_deg: 30,
+         latency_ms: 300, latency_jitter_ms: 60, drop_p: 0.09, stamp: capture}
+motors: {gain_sigma: 0.06, tau_s: 0.06}
+hover_throttle: {sigma_rel: 0.12}
+battery: {soc_start: 0.85, soc_sigma: 0.05}
+wind: {sigma_mps2: 0.3, corr_time_s: 1.0, z_ratio: 0.3}

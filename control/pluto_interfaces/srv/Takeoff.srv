@@ -1,0 +1,6 @@
+# Arm (if needed), climb in altitude hold to `altitude_m` (pose-source frame) above the current
+# position, then hold position. Returns as soon as the take-off has started; follow /pluto_N/state.
+float32 altitude_m           # <= 0: use the drone_manager parameter takeoff_altitude
+---
+bool success
+string message

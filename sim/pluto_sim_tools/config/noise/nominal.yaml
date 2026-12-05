@@ -1,0 +1,61 @@
+# Nominal noise profile (doc 04 section 6). Every value says where it is injected.
+# [DS] datasheet  [EST] estimate (replace with values fitted from the 2 Dec flight logs)
+# Per-drone constants (trim, motor gains, hover spread, biases, battery) are drawn once per drone from
+# the run seed, so a (profile, seed) pair is reproducible.
+name: nominal
+
+wifi:                         # pluto_sim_tools/wifi_link_sim: TCP proxy between drone_manager and the firmware MSP port
+  cmd_delay_ms: 30            # one-way ground -> drone                                  [EST]
+  cmd_jitter_ms: 15
+  tlm_delay_ms: 30            # one-way drone -> ground
+  tlm_jitter_ms: 15
+  mac_retry_p: 0.05           # per segment: 802.11 link-layer retries (hides ~all frame loss)  [EST]
+  mac_retry_ms: [2, 8]
+  loss: 0.001                 # per segment: frame lost despite retries -> TCP retransmission stall [EST]
+  rto_ms: 200                 # Linux minimum TCP retransmission timeout
+  burst_rate_hz: 0.03         # Wi-Fi outages per second (~one per 30 s; all traffic held)    [EST]
+  burst_ms: [100, 300]        # outage length range
+
+imu:                          # magis_sitl simulated ICM-20948 (firmware reads it over simulated I2C)
+  gyro_noise_dps: 0.015       # noise density, dps/sqrt(Hz)                               [DS]
+  gyro_bias_dps_sigma: 0.3    # per-drone constant bias, per axis                         [EST]
+  gyro_bias_rw_dps: 0.03      # bias random walk, dps/sqrt(s)  (~0.0005 rad/s/sqrt(s))   [EST]
+  accel_noise_g: 0.00023      # noise density, g/sqrt(Hz)                                 [DS]
+  accel_bias_rw_g: 0.0002     # bias random walk, g/sqrt(s)                               [EST]
+
+trim_deg:                     # per-drone accelerometer misalignment -> firmware levels to a tilted attitude
+  mean: 0.0                   # (injected as a constant accel bias tan(trim) g on x / y)  [EST]
+  sigma: 1.0
+
+baro:                         # magis_sitl simulated ICP-10111
+  noise_pa: 1.6               # white, ~13 cm                                              [DS]
+  drift_rw_m: 0.02            # altitude-equivalent random walk, m/sqrt(s)                [EST]
+  ground_bias_m: 0.10         # prop-wash error at the ground with hover thrust            [EST]
+  ground_scale_m: 0.30        # decays as exp(-height / scale)
+
+camera:                       # sim: pluto_aruco camera_emulator (sim_fast) / rendered C920 (sim), then camera_link_sim
+  sigma_px: 0.4               # corner noise (emulator only; the rendered camera has its own)   [EST]
+  size_bias: 0.02             # marker appears this fraction smaller (blur) -> z estimated low  [EST, render showed ~0.1]
+  motion_blur_ms: 8           # exposure; adds corner noise ~ image speed x exposure (emulator) [EST]
+  min_side_px: 12             # smaller markers are not detected (emulator)
+  max_tilt_deg: 35            # marker tilt beyond this is not detected (emulator)
+  latency_ms: 100             # capture -> pose available (camera_link_sim)                [EST, measure]
+  latency_jitter_ms: 20
+  drop_p: 0.03                # random missed detections
+  stamp: capture              # capture: stamp = exposure time (ideal driver); arrival: stamp = arrival (UVC default)
+
+motors:                       # Gazebo bridge / motor model
+  gain_sigma: 0.03            # per-motor THRUST mismatch, 1 sigma (doc 04: +-5 %)           [EST]
+  tau_s: 0.04                 # first-order rotor lag (overrides pluto_physical.yaml)      [EST]
+
+hover_throttle:               # per-drone total-thrust spread (same on all 4 motors): hover throttle 1500 +- 40 us
+  sigma_rel: 0.06             # 1 sigma, relative thrust [EST]
+
+battery:
+  soc_start: 0.95             # per-drone state of charge at take-off (sag over the flight is modelled)
+  soc_sigma: 0.03
+
+wind:                         # Gazebo bridge: Ornstein-Uhlenbeck acceleration per axis
+  sigma_mps2: 0.00         # [EST] doc 04 range 0.1-0.3 (indoor air, neighbours' downwash); dominant error source
+  corr_time_s: 0.00
+  z_ratio: 0.00

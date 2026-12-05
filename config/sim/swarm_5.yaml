@@ -1,0 +1,20 @@
+# 5 Pluto 1.2 drones, real Magis V2 SITL each, 1 m grid.
+world: pluto_world
+backend: magis_sitl
+lockstep_mode: pipelined   # strict | pipelined (+4 ms actuator latency, parallel SITLs, higher RTF)
+msp_base: 5760
+sitl_base: 9100
+run_dir: /tmp/pluto_sim
+persist_eeprom: false
+visuals: true
+drones:
+  - id: 1
+    pose: [0.0, 0.0, 0.0, 0.0]
+  - id: 2
+    pose: [1.0, 0.0, 0.0, 0.0]
+  - id: 3
+    pose: [2.0, 0.0, 0.0, 0.0]
+  - id: 4
+    pose: [0.0, 1.0, 0.0, 0.0]
+  - id: 5
+    pose: [1.0, 1.0, 0.0, 0.0]

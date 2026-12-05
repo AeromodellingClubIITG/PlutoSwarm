@@ -1,0 +1,8 @@
+phase,start_s,end_s
+preflight,0.000,12.518
+ready,12.518,36.476
+transit,36.476,54.475
+wave,54.475,69.475
+transit,69.475,77.478
+wave,77.478,92.477
+land,92.477,100.783

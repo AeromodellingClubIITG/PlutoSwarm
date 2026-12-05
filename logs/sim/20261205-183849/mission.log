@@ -1,0 +1,100 @@
+
+===== 2026-12-05T18:38:59 $ ros2 run pluto_swarm_planner swarm_mission_node --drone-ids 0 1 2 3 --task circle --method 2 --alt 0.60 --wave-alt 0.60 --arena-center 1.5 1.5 --arena-size 3 --ceiling 3.048 --time-scale 2 --wave-dur 15 --hold-dur 5 --wave-amp 0.2 --d-safe 0.4 --planning-clearance 0 --proximity-slack 0 --acquire-timeout 30 --geofence /home/aero/drona/new1/udankhatola/control/pluto_rc_interface/config/geofence_arena.yaml --require-safety --use-sim-time --wait-start
+[INFO] [1796476140.152889339] [swarm_mission_node]: Pluto Swarm Mission Node initialized: 4 drones [0, 1, 2, 3], Method 2, Task: circle, TimeScale: 2.00x
+Remote operator services: /swarm/start, /swarm/land, /swarm/disarm (std_srvs/Trigger)
+[INFO] [1796476140.156087911] [swarm_mission_node]: === PHASE 0: Pre-Flight Check & System Alignment ===
+
+[PHASE 0] Waiting for drone managers to report IDLE...
+[PHASE 0] All 4 drones IDLE. Seen by the ceiling camera on the pads:
+  pluto_0: (+0.435, +1.922, -0.072)  [floor z from the camera is biased low, see pluto_aruco README]
+  pluto_1: (+0.415, +0.743, -0.054)  [floor z from the camera is biased low, see pluto_aruco README]
+  pluto_2: (+1.241, +1.485, -0.116)  [floor z from the camera is biased low, see pluto_aruco README]
+  pluto_3: (+1.200, +0.538, -0.113)  [floor z from the camera is biased low, see pluto_aruco README]
+[READY] Preflight passed. Waiting for takeoff confirmation (/swarm/start); /swarm/land cancels.
+[INFO] [1796476144.824783920] [swarm_mission_node]: === PHASE 1: Synchronized Autonomous Takeoff ===
+
+[PHASE 1] Calling takeoff service (altitude = 0.6 m)...
+  pluto_0 takeoff: baro take-off to 0.60 m above the pad
+  pluto_1 takeoff: baro take-off to 0.60 m above the pad
+  pluto_2 takeoff: baro take-off to 0.60 m above the pad
+  pluto_3 takeoff: baro take-off to 0.60 m above the pad
+[PHASE 1] Waiting until the ceiling camera sees every drone (FLYING), up to 30 s...
+[PHASE 1] All drones hovering. Allowing 5.0 s to settle...
+[INFO] [1796476151.786721789] [swarm_mission_node]: === PHASE 2: Swarm Trajectory Generation & Safety Audit ===
+
+[PHASE 2] Planning trajectories from current hover coordinates:
+  Formation Centre: (1.500, 1.500) (room centre)
+  Wave Altitude: 0.600 m (amplitude +-0.20 m)
+  Room: 3.00 x 3.00 m, ceiling 3.048 m
+  Minimum separation (d_safe): 0.40 m
+  Camera view at z=0.60 m (minus 0.10 m margin): |x|<=2.03 m, |y|<=1.10 m
+  Camera view at z=0.80 m (minus 0.10 m margin): |x|<=1.84 m, |y|<=0.99 m
+  Method: 2 (Altitude Z-Slice)
+  Target Formation: CIRCLE
+  Execution Time Scale: 2.00x (Extended smooth pacing)
+  Wave Duration: 15.0 s
+
+[SAFETY AUDIT] Trajectory Pre-Flight Safety Verification:
+  Theoretical Minimum Distance: 0.793 m (Required >= 0.55 m)
+  Total Trajectory Steps:       800 (Duration: 40.0 s)
+  Safety Verification:          [PASS]
+[INFO] [1796476151.830788899] [swarm_mission_node]: === PHASE 3: Executing Swarm Trajectory (20 Hz Stream) ===
+
+[PHASE 3] Streaming 800 trajectory setpoints over ROS 2 at 20 Hz...
+  [   0.0s] PART 1A: Climbing Vertically into Dedicated Z-Slices
+  [   5.0s] PART 1B: Simultaneous Linear Slide to Slots Inside Dedicated Z-Planes
+  [  13.0s] PART 1C: Simultaneous Vertical Descent to Nominal Formation Height
+  [  18.0s] PART 2: Orbiting Circle Wave Formation
+  [  33.0s] PART 3: Precision Minimum-Jerk Vertical Landing
+[PHASE 3] Trajectory execution completed in 39.95 s.
+[INFO] [1796476191.803859815] [swarm_mission_node]: === PHASE 4: Touchdown Verification & Autonomous Disarm ===
+
+[PHASE 4] Calling /land service to finalize touchdown and disarm...
+  pluto_0 land: landing
+  pluto_1 land: landing
+  pluto_2 land: landing
+  pluto_3 land: landing
+[PHASE 4] Waiting for all drones to touch down and enter IDLE state...
+[INFO] [1796476192.456837238] [swarm_mission_node]: === PHASE 5: Post-Flight Swarm Analytics ===
+
+====================================================================
+           PLUTO SWARM MISSION PERFORMANCE REPORT           
+====================================================================
+  Swarm Configuration:       4 x Pluto 1.2 Nano-Quadcopters
+  De-confliction Method:     Method 2 (Altitude Z-Slice)
+  Formation Shape:           CIRCLE
+  Time Scale Factor:         2.00x (Extended Duration)
+  Wave Duration:             15.0 s
+  Planned Safety Distance:   0.550 m
+  Min Observed Inter-Drone:  0.779 m
+  Closest Drone Pair:        pluto_1 <-> pluto_3
+  Separation measured by:   pose source /pluto_N/pose (ceiling camera)
+  Steps below d_safe:        0
+  Pose invalid (steps of 800): pluto_0: 0, pluto_1: 0, pluto_2: 0, pluto_3: 0
+  Formation Wave Tracking Error (PART 2):
+    pluto_0:               mean 6.4 cm, max 12.6 cm
+    pluto_1:               mean 6.0 cm, max 12.5 cm
+    pluto_2:               mean 6.2 cm, max 11.6 cm
+    pluto_3:               mean 6.6 cm, max 11.7 cm
+  Peak Transient Error (Whole Mission):
+    pluto_0:               12.6 cm
+    pluto_1:               12.5 cm
+    pluto_2:               11.6 cm
+    pluto_3:               11.7 cm
+  Wave Altitude (measured):  mean 0.546 m, range 0.316..0.770 m (planned 0.600 +- 0.20 m)
+  Max Observed Altitude:     0.770 m (ceiling 3.048 m)
+  Min Wall Clearance:        0.422 m (drone centre to inner wall face)
+--------------------------------------------------------------------
+  ESTIMATED FLIGHT SAFETY:   [PASS] (minimum permitted separation 0.25 m)
+====================================================================
+
+
+Mission 2 flight report — Tracking RMS in cm (same-instant / lag-compensated)
+  pluto_0 fitted delays: X 0.00 s, Y 0.00 s, Z 0.04 s
+    X 1.8 / 1.8, Y 1.4 / 1.4, Z 5.2 / 5.1, XY 2.3 / 2.3, 3D 5.7 / 5.6, wave 3D 6.9 / 6.7
+  pluto_1 fitted delays: X 0.00 s, Y 0.00 s, Z 0.04 s
+    X 1.5 / 1.5, Y 1.7 / 1.7, Z 4.8 / 4.8, XY 2.2 / 2.2, 3D 5.3 / 5.3, wave 3D 6.4 / 6.2
+  pluto_2 fitted delays: X 0.00 s, Y 0.00 s, Z 0.04 s
+    X 1.6 / 1.6, Y 1.7 / 1.7, Z 4.9 / 4.8, XY 2.4 / 2.4, 3D 5.4 / 5.4, wave 3D 6.6 / 6.4
+  pluto_3 fitted delays: X 0.00 s, Y 0.00 s, Z 0.04 s
+    X 1.7 / 1.7, Y 1.5 / 1.5, Z 5.3 / 5.3, XY 2.2 / 2.2, 3D 5.8 / 5.8, wave 3D 7.1 / 6.8

@@ -1,0 +1,22 @@
+# Ceiling C920 in the simulated 3 x 3 m room (world pluto_room, model "ceiling_camera").
+# For the real camera: replace camera_xyz / camera_rpy with the measured mounting pose, and publish a
+# calibrated camera_info (checkerboard calibration) on camera_info_topic.
+aruco_pose_estimator:
+  ros__parameters:
+    image_topic: /ceiling_camera/image
+    camera_info_topic: /ceiling_camera/camera_info
+    dictionary: DICT_4X4_50
+    marker_size: 0.05            # m, black square edge (5 cm on a 6 cm white plate)
+    marker_height: 0.02721       # m, marker centre above base_link (generate_pluto_sdf.marker_geometry)
+    marker_yaw: 0.0              # rad, printed-marker rotation about body z (calibrated in sim, see README)
+    marker_ids: [0 ,1, 2, 3]     # marker id N -> /pluto_N
+    camera_xyz: [0.0, 0.0, 3.0]  # lens centre, world frame
+    camera_rpy: [0.0, 1.5707963, 0.0]   # Gazebo camera-link convention (optical axis = +X), looking down
+    pose_topic_suffix: camera_pose      # publishes /pluto_N/camera_pose (NOT the controllers' /pluto_N/pose)
+    min_marker_distance_rate: 0.01
+    min_marker_perimeter_rate: 0.002
+    z_filter_alpha: 0.35         # height low-pass per detection (1.0 = off)
+    pose_model: level            # level: marker assumed horizontal (default) | pnp: full 6-DoF solvePnP
+    transport: compressed        # compressed = JPEG like the C920's MJPEG stream; raw = 6 MB/frame over DDS
+    show_window: true
+    window_scale: 0.5

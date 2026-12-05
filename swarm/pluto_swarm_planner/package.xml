@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>pluto_swarm_planner</name>
+  <version>1.0.0</version>
+  <description>
+    Centralized Swarm Trajectory Planner and Mission Orchestrator for Pluto 1.2 Nano-Quadcopters.
+    Implements Inter IIT Tech Meet 15.0 Drona Aviation Swarm Challenge requirements:
+    Hungarian slot assignment, De-confliction Methods (1: Sequential, 2: Z-Slice, 3: Snake),
+    Synchronized vertical wave showcase, and Precision landing.
+  </description>
+  <maintainer email="team5624@example.com">Team 5624</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>pluto_rc_interface</exec_depend>
+  <exec_depend>pluto_interfaces</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
