@@ -7,5 +7,5 @@ __pycache__/
 .pytest_cache/
 *.pyc
 
-# Demo videos (>100 MB, GitHub limit): host externally and link from the README
-Demovideos/
+
+
