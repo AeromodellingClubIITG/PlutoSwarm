@@ -453,8 +453,7 @@ def _setup(context):
                                       parameters=[{**common, "profile": noise_name, "seed": noise_seed}]))
         if arg("safety_monitor") == "true":
             spawn_actions.append(Node(package="pluto_swarm_planner", executable="safety_monitor", output="screen",
-                                      parameters=[{**common, "freeze_dist": d_safe,
-                                                   "release_dist": d_safe + 0.04}]))
+                                      parameters=[{**cfg.get("safety_monitor", {}), **common}]))
         if arg("mission") in ("circle", "line", "circle_to_line"):
             room = cfg["room"]
             time_scale = _opt("time_scale", "mission_time_scale", 1.5)

@@ -3,6 +3,9 @@ aruco_pose_estimator:
     image_topic: /ceiling_camera/image
     dictionary: DICT_4X4_50
     marker_ids:
+    - 3
+    - 0
+    - 1
     - 2
     auto_discover_markers: false
     boundary_bounds:

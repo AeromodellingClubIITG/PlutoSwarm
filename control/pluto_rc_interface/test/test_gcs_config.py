@@ -1,7 +1,6 @@
 """Tests for Pluto GCS GUI configuration, validation, YAML I/O, and command building."""
 
 from pathlib import Path
-import tempfile
 
 import pytest
 
@@ -13,9 +12,11 @@ from pluto_rc_interface.gcs_config import (
     build_mission_cmd,
     default_config_paths,
     load_initial_state,
+    load_safety_thresholds,
     validate_fleet,
     write_configured_yamls,
 )
+from pluto_rc_interface.gcs_ops import SafetyThresholds
 
 
 def test_validate_fleet_defaults_ok():
@@ -71,23 +72,31 @@ def test_validate_fleet_ranges_and_duplicates():
     assert any("Duplicate ArUco ID" in e for e in errs)
 
 
-def test_load_and_write_yamls_and_mission_cmd():
+def test_load_and_write_yamls_and_mission_cmd(tmp_path):
     paths = default_config_paths()
-    real, virt, arena, launch_cfg, mission_cfg = load_initial_state(paths)
+    real = [RealDroneConfig(0), RealDroneConfig(1)]
+    virt = [VirtualDroneConfig(2), VirtualDroneConfig(3)]
+    mission = MissionConfig(task="circle_to_line", circle_radius=0.72, line_spacing=0.70)
+    safety = SafetyThresholds(critical_land_dist=0.28, freeze_dist=0.44, release_dist=0.44,
+                              max_sep_dist=2.10, cohesion_release_dist=1.85)
+    written = write_configured_yamls(tmp_path, paths, real, virt, [6, 5, 7, 4], LaunchConfig(),
+                                     safety_thresholds=safety, mission=mission)
+    saved_paths = {**paths, **written}
+    real, virt, arena, launch_cfg, mission_cfg = load_initial_state(saved_paths)
     assert len(real) == 2
     assert len(virt) == 2
     assert arena == [6, 5, 7, 4]
     assert mission_cfg.task == "circle"
     assert mission_cfg.alt == 0.60
+    assert mission_cfg.circle_radius == 0.72
+    assert mission_cfg.line_spacing == 0.70
+    assert load_safety_thresholds(saved_paths) == safety
 
-    with tempfile.TemporaryDirectory() as tmp:
-        written = write_configured_yamls(Path(tmp), paths, real, virt, arena, LaunchConfig())
-        assert written["hardware_config"].is_file()
-        assert written["camera_config"].is_file()
-        assert written["sim_config"].is_file()
-
-    cmd = build_mission_cmd([0, 1, 2, 3], MissionConfig(geofence=str(paths["geofence"])))
-    assert "--task" in cmd and "circle" in cmd
+    mission_cfg.task = "circle_to_line"
+    cmd = build_mission_cmd([0, 1, 2, 3], mission_cfg, safety)
+    for flag, value in {"--circle-radius": "0.72", "--line-spacing": "0.7", "--critical-land-dist": "0.28",
+                        "--freeze-dist": "0.44", "--release-dist": "0.44", "--max-sep-dist": "2.1"}.items():
+        assert cmd[cmd.index(flag) + 1] == value
     assert "--require-safety" in cmd
     assert "--require-pad-poses" in cmd
 
@@ -105,7 +114,7 @@ def test_wait_start_geofence_and_thresholds():
     assert f"geofence:={paths['geofence']}" in build_hybrid_launch_cmd(gen, paths, LaunchConfig(), True)
 
     t = load_safety_thresholds(paths)
-    assert (t.critical_land_dist, t.freeze_dist, t.release_dist) == (0.25, 0.50, 0.55)
+    assert (t.critical_land_dist, t.freeze_dist, t.release_dist) == (0.25, 0.40, 0.40)
 
 
 def test_mission_cmd_accepts_orbit_center_and_rejects_unknown_tasks():

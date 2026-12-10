@@ -22,21 +22,33 @@ STATUS_AGE_BAD_S = 0.5       # DroneState.link_ok goes false at the manager's ms
 class SafetyThresholds:
     """Separation monitor thresholds (hybrid_2_plus_2.yaml safety_monitor section)."""
     critical_land_dist: float = 0.25
-    freeze_dist: float = 0.50
-    release_dist: float = 0.55
-    max_sep_pred_dist: float = 1.80
+    freeze_dist: float = 0.40
+    release_dist: float = 0.40
+    max_sep_dist: float = 2.00
+    cohesion_release_dist: float = 1.80
 
     @classmethod
     def from_config(cls, section: Optional[dict]) -> "SafetyThresholds":
         section = section or {}
         values = {}
-        for name in ("critical_land_dist", "freeze_dist", "release_dist", "max_sep_pred_dist"):
+        for name in cls.__dataclass_fields__:
             if name in section:
                 try:
                     values[name] = float(section[name])
                 except (TypeError, ValueError):
                     pass
         return cls(**values)
+
+    def validation_error(self) -> Optional[str]:
+        if any(not math.isfinite(value) for value in vars(self).values()):
+            return "Safety distances must be finite."
+        if not 0 < self.critical_land_dist < self.freeze_dist:
+            return "Emergency landing distance must be above zero and below the repulsion distance."
+        if self.release_dist < self.freeze_dist:
+            return "Repulsion release distance must be at least the repulsion distance."
+        if not self.release_dist < self.cohesion_release_dist < self.max_sep_dist:
+            return "Attraction must stop above the repulsion release distance and below its start distance."
+        return None
 
 
 def state_fresh(snap: dict, now: float) -> bool:
@@ -85,7 +97,7 @@ def pairwise_separations(snapshots: Dict[int, dict], ids: Iterable[int]) -> List
 
 
 def separation_level(distance: float, t: SafetyThresholds) -> str:
-    if distance < t.critical_land_dist:
+    if distance <= t.critical_land_dist:
         return BAD
     if distance < t.freeze_dist:
         return WARN
@@ -110,7 +122,7 @@ def safety_summary(safety: dict, phase: str, thresholds: SafetyThresholds,
     if safety.get("emergency_land"):
         return BAD, f"EMERGENCY LAND: {pair}{dist}. {reason}".strip()
     if phase == "recovery":
-        return WARN, (f"SEPARATION RECOVERY: {pair}{dist}; mission resumes above "
+        return WARN, (f"SEPARATION RECOVERY: {pair}{dist}; mission resumes at "
                       f"{thresholds.release_dist:.2f} m. {reason}").strip()
     if safety.get("freeze"):
         return WARN, (f"REPULSION: {pair}{dist} (below {thresholds.freeze_dist:.2f} m). {reason}").strip()

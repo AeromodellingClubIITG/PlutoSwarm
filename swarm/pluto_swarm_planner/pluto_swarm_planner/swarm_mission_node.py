@@ -109,7 +109,9 @@ class SwarmMissionNode(Node):
                  T_wave=15.0, wave_amp=0.20, time_scale=1.5, hold_dur=5.0,
                  dt=0.05, d_safe=0.50, wave_alt=None, arena_size=3.6, arena_center=None, ceiling=None,
                  camera_fov=None, acquire_timeout=30.0, fence=None, require_safety=False, sim_time=False,
-                 planning_clearance=0.0, proximity_slack=0.0, require_pad_poses=False, wait_start=False):
+                 planning_clearance=0.0, proximity_slack=0.0, require_pad_poses=False, wait_start=False,
+                 circle_radius=None, line_spacing=None, critical_land_dist=0.25, freeze_dist=0.40,
+                 max_sep_dist=2.00, release_dist=None):
         super().__init__("swarm_mission_node")
         self.ids = drone_ids
         self.N = len(drone_ids)
@@ -127,9 +129,7 @@ class SwarmMissionNode(Node):
         hybrid_recovery = require_safety and fence is not None
         self.separation_floor = d_safe - proximity_slack
         if hybrid_recovery:
-            # Abort/land only below the safety monitor's critical-land distance (0.25 m); between
-            # that and the 0.50 m repel radius the swarm is pushed apart and keeps flying.
-            self.separation_floor = 0.25
+            self.separation_floor = critical_land_dist
         self.recovery_enabled = hybrid_recovery or (proximity_slack > 0.0 and fence is not None)
         self.recovery_count = 0
         self.wave_alt = takeoff_alt if wave_alt is None else wave_alt   # formation / wave centre height
@@ -147,6 +147,9 @@ class SwarmMissionNode(Node):
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.phase_pub = self.create_publisher(String, "/swarm/phase",
                                               QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.formation_pub = self.create_publisher(String, "/swarm/formation", 1)
+        self.formation = "line" if task == "line" else "circle"
+        self.create_timer(0.2, self._publish_formation)
         self.create_subscription(SwarmSafety, "/swarm/safety", self._on_safety, 10)
         self.camera_fov = camera_fov            # dict -> drones must stay inside the ceiling camera's view
         self.acquire_timeout = acquire_timeout
@@ -209,19 +212,22 @@ class SwarmMissionNode(Node):
 
         # Mission state
         room = self.fence.room if self.fence is not None else None
-        # With the safety monitor in the loop the plan itself must stay outside its 0.50 m repel radius
-        # (it predicts 0.3 s ahead), or a formation planned at d_safe 0.40 triggers repel/recovery loops.
+        # Leave tracking clearance above the runtime repel radius.
         plan_d_safe = self.d_safe + planning_clearance
         if hybrid_recovery:
-            plan_d_safe = max(plan_d_safe, 0.55)
-        # Keep the formation's planned span below the 1.50 m cohesion threshold.
+            plan_d_safe = max(plan_d_safe, 0.55, freeze_dist)
+        # Keep circular formations compact in the hybrid arena.
         max_pair_span = 1.30 if hybrid_recovery else None
         self.planner = UnifiedSwarmPlanner(num_drones=self.N, d_safe=plan_d_safe, dt=self.dt, max_pair_span=max_pair_span,
+                                           circle_radius=circle_radius, line_spacing=line_spacing,
+                                           cohesion_start=max_sep_dist if require_safety else None,
                                            arena_L=arena_size, arena_W=arena_size,
                                            arena_center=arena_center, ceiling=ceiling, camera_fov=camera_fov,
                                            **({"wall_margin": room.wall_margin} if room is not None else {}))
-        self.recovery_clearance = max(0.55, self.d_safe) if hybrid_recovery else self.d_safe
-        self.recovery_distance = max(0.55, self.planner.d_safe) if hybrid_recovery else self.planner.d_safe
+        # A new audited trajectory must start with the planner's minimum separation.
+        release_dist = freeze_dist if release_dist is None else release_dist
+        self.recovery_distance = max(plan_d_safe, release_dist) if hybrid_recovery else plan_d_safe
+        self.recovery_clearance = self.recovery_distance if hybrid_recovery else self.d_safe
         self.mission_plan = None
         self.current_step = 0
         self.is_streaming = False
@@ -359,15 +365,15 @@ class SwarmMissionNode(Node):
                 if not state.pose_valid or not state.link_ok or state.state != "FLYING":
                     return f"pluto_{drone_id} lost tracking, link, or flying state"
         if getattr(safety, "emergency_land", False):
-            return safety.reason or "predicted critical separation (< 0.25 m): emergency safe landing"
+            return safety.reason or "critical separation: emergency safe landing"
         if safety.freeze:
-            distances = [d for d in (safety.min_sep_m, safety.min_sep_pred_m) if d >= 0.0]
+            distance = safety.min_sep_m
             a, b = safety.drone_a, safety.drone_b
-            if not self.recovery_enabled or a == b or a not in self.ids or b not in self.ids or not distances:
-                return safety.reason or "predicted separation conflict"
-            if distances and min(distances) < self.separation_floor - 1e-6:
+            if not self.recovery_enabled or a == b or a not in self.ids or b not in self.ids or distance < 0.0:
+                return safety.reason or "separation conflict"
+            if distance < self.separation_floor - 1e-6:
                 return (f"pluto_{safety.drone_a}/pluto_{safety.drone_b} "
-                        f"{min(distances):.3f} m below {self.separation_floor:.2f} m recovery floor")
+                        f"{distance:.3f} m below {self.separation_floor:.2f} m recovery floor")
         return None
 
     def _wait_until(self, deadline):
@@ -404,7 +410,7 @@ class SwarmMissionNode(Node):
             fault = self._stream_fault(safety, rx)
             if fault:
                 return fault
-            if not safety.freeze and min(safety.min_sep_m, safety.min_sep_pred_m) >= self.recovery_distance:
+            if not safety.freeze and safety.min_sep_m >= self.recovery_distance:
                 self.get_logger().info("Separation restored, continuing mission from current poses")
                 self.phase_pub.publish(String(data="preflight"))
                 return None
@@ -498,7 +504,7 @@ class SwarmMissionNode(Node):
             distance = math.dist(p[:2], q[:2])
             if distance < self.d_safe:
                 return f"pluto_{a} and pluto_{b} pads are closer than {self.d_safe:g} m"
-            # Above the hybrid monitor's cohesion threshold, a drone may move during ascent.
+            # Limit the span of the physical takeoff layout.
             if distance > 1.50:
                 return (f"pluto_{a} and pluto_{b} pads are {distance:.2f} m apart (limit 1.50 m). "
                         "Move the physical pads closer to the arena centre and relaunch")
@@ -774,6 +780,16 @@ class SwarmMissionNode(Node):
                 self.get_logger().error(f"Takeoff blocked: {fault}")
                 return False
 
+        center = self.arena_center
+        if center is None:
+            positions = [p[:2] for i in self.ids if (p := self.get_pose(i)) is not None]
+            center = tuple(np.mean(positions, axis=0)) if positions else (0.0, 0.0)
+        try:
+            self.planner.formation_options(self.task, center, self.wave_alt, self.wave_amp)
+        except ValueError as exc:
+            self.get_logger().error(f"Takeoff blocked: {exc}")
+            return False
+
         if self.wait_start and not self._wait_for_start():
             return False
 
@@ -834,6 +850,9 @@ class SwarmMissionNode(Node):
         if not label.startswith("PART 3") and err > self.max_tracking_err[d_id]:
             self.max_tracking_err[d_id] = err
 
+    def _publish_formation(self):
+        self.formation_pub.publish(String(data=self.formation))
+
     def _plan_and_stream(self):
         # ---------------- PHASE 2: Trajectory Generation ----------------
         self.get_logger().info("=== PHASE 2: Swarm Trajectory Generation & Safety Audit ===")
@@ -891,6 +910,7 @@ class SwarmMissionNode(Node):
         traj = plan["traj"]      # Shape: (N, steps, 3)
         vel = plan["vel"]        # Shape: (N, steps, 3)
         labels = plan["labels"]
+        line_start = plan["line_start"]
         total_steps = traj.shape[1]
         if self.fence is not None:
             fence_ok, _, violations = self.fence.audit(traj, labels)
@@ -899,6 +919,8 @@ class SwarmMissionNode(Node):
                 return False
 
         self.is_streaming = True
+        self.formation = "line" if line_start == 0 else "circle"
+        self._publish_formation()
         t_start = time.time()
         last_label = ""
 
@@ -914,6 +936,9 @@ class SwarmMissionNode(Node):
             if self.recovery_count != recovery_count:
                 self.is_streaming = False
                 return None
+            if step == line_start and self.formation != "line":
+                self.formation = "line"
+                self._publish_formation()
             current_label = labels[step]
             if current_label != last_label:
                 elapsed = time.time() - t_start
@@ -1068,6 +1093,12 @@ def build_arg_parser():
     parser.add_argument("--wave-amp", type=float, default=0.20, help="Wave vertical amplitude (m)")
     parser.add_argument("--wave-alt", type=float, default=None,
                         help="Formation/wave centre height (m). Default: --alt, or ceiling/2 if --ceiling is given")
+    parser.add_argument("--circle-radius", type=float, help="Horizontal circle radius (m); omit for automatic sizing")
+    parser.add_argument("--line-spacing", type=float, help="Horizontal spacing of adjacent line slots (m)")
+    parser.add_argument("--critical-land-dist", type=float, default=0.25, help="Safety monitor emergency separation (m)")
+    parser.add_argument("--freeze-dist", type=float, default=0.40, help="Safety monitor repel distance (m)")
+    parser.add_argument("--release-dist", type=float, help="Safety monitor repulsion release distance (m)")
+    parser.add_argument("--max-sep-dist", type=float, default=2.00, help="Safety monitor attraction start distance (m)")
     parser.add_argument("--arena-size", type=float, default=3.6, help="Arena/room side length (m) (default: 3.6)")
     parser.add_argument("--arena-center", type=float, nargs=2, default=None, metavar=("X", "Y"),
                         help="Room centre in world coordinates. Enables room bounds checks with the geofence "
@@ -1119,6 +1150,15 @@ def main():
         parser.error("--planning-clearance must be finite and non-negative")
     if not math.isfinite(args.proximity_slack) or not 0 <= args.proximity_slack < args.d_safe:
         parser.error("--proximity-slack must be non-negative and less than --d-safe")
+    distances = (args.critical_land_dist, args.freeze_dist, args.max_sep_dist)
+    if not all(math.isfinite(value) for value in distances) or not 0 < distances[0] < distances[1] < distances[2]:
+        parser.error("safety distances must satisfy 0 < --critical-land-dist < --freeze-dist < --max-sep-dist")
+    if args.release_dist is not None and not args.freeze_dist <= args.release_dist < args.max_sep_dist:
+        parser.error("--release-dist must be between --freeze-dist and --max-sep-dist")
+    for name in ("circle_radius", "line_spacing"):
+        value = getattr(args, name)
+        if value is not None and (not math.isfinite(value) or value <= 0.0):
+            parser.error(f"--{name.replace('_', '-')} must be positive and finite")
 
     # Leave SIGINT and SIGTERM with Python so either can request landing before ROS shuts down.
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
@@ -1178,6 +1218,12 @@ def main():
         proximity_slack=args.proximity_slack,
         require_pad_poses=args.require_pad_poses,
         wait_start=args.wait_start,
+        circle_radius=args.circle_radius,
+        line_spacing=args.line_spacing,
+        critical_land_dist=args.critical_land_dist,
+        freeze_dist=args.freeze_dist,
+        max_sep_dist=args.max_sep_dist,
+        release_dist=args.release_dist,
     )
 
     # Single-threaded: rclpy's MultiThreadedExecutor busy-loops on Jazzy while subscriptions receive

@@ -5,11 +5,16 @@ from __future__ import annotations
 import ipaddress
 import os
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import List, Optional, Sequence, Set, Tuple
 
 import yaml
+
+try:
+    from .gcs_ops import SafetyThresholds
+except ImportError:
+    from pluto_rc_interface.gcs_ops import SafetyThresholds
 
 REAL_DRONE_MIN = 0
 REAL_DRONE_MAX = 4
@@ -96,6 +101,8 @@ class MissionConfig:
     wave_dur: float = 15.0
     hold_dur: float = 5.0
     wave_amp: float = 0.20
+    circle_radius: Optional[float] = None
+    line_spacing: Optional[float] = None
     planning_clearance: float = 0.0
     proximity_slack: float = 0.0
     acquire_timeout: float = 30.0
@@ -235,11 +242,14 @@ def load_initial_state(paths: dict[str, Path]) -> tuple[
         takeoff_altitude=float(dm.get("takeoff_altitude", 0.60)),
     )
 
+    geometry = sim.get("mission_geometry") or {}
     mission_cfg = MissionConfig(
         alt=launch_cfg.takeoff_altitude,
         wave_alt=launch_cfg.takeoff_altitude,
         geofence=str(paths["geofence"]),
         require_pad_poses=len(real_drones) > 0,
+        circle_radius=float(geometry["circle_radius"]) if geometry.get("circle_radius") is not None else None,
+        line_spacing=float(geometry["line_spacing"]) if geometry.get("line_spacing") is not None else None,
     )
     return real_drones, virtual_drones, arena_markers, launch_cfg, mission_cfg
 
@@ -251,6 +261,9 @@ def write_configured_yamls(
     virtual_drones: Sequence[VirtualDroneConfig],
     arena_marker_ids: Sequence[int],
     launch_cfg: LaunchConfig,
+    *,
+    safety_thresholds: Optional[SafetyThresholds] = None,
+    mission: Optional[MissionConfig] = None,
 ) -> dict[str, Path]:
     """Write modified hardware, camera, and sim YAMLs either to target_dir or in-place (if target_dir is None)."""
     if target_dir is None:
@@ -285,6 +298,13 @@ def write_configured_yamls(
     sim_data["spawn_seed"] = int(launch_cfg.spawn_seed)
     sim_data["spawn_min_sep"] = float(launch_cfg.spawn_min_sep)
     sim_data["spawn_max_sep"] = float(launch_cfg.spawn_max_sep)
+    if safety_thresholds is not None:
+        sim_data.setdefault("safety_monitor", {}).update(asdict(safety_thresholds))
+    if mission is not None:
+        sim_data["mission_geometry"] = {
+            name: getattr(mission, name) for name in ("circle_radius", "line_spacing")
+            if getattr(mission, name) is not None
+        }
     dm = sim_data.setdefault("drone_manager", {})
     dm["takeoff_altitude"] = float(launch_cfg.takeoff_altitude)
     if not real_drones:
@@ -344,7 +364,9 @@ def build_hybrid_launch_cmd(
     ]
 
 
-def build_mission_cmd(drone_ids: Sequence[int], mission: MissionConfig) -> List[str]:
+def build_mission_cmd(
+    drone_ids: Sequence[int], mission: MissionConfig, safety_thresholds: Optional[SafetyThresholds] = None
+) -> List[str]:
     """Build the `ros2 run pluto_swarm_planner swarm_mission_node ...` command."""
     if mission.task not in MISSION_TASKS:
         raise ValueError(f"Unknown mission task {mission.task!r}; choose one of {', '.join(MISSION_TASKS)}.")
@@ -391,6 +413,13 @@ def build_mission_cmd(drone_ids: Sequence[int], mission: MissionConfig) -> List[
         cmd.extend(["--geofence", mission.geofence.strip()])
     if mission.require_safety:
         cmd.append("--require-safety")
+        if safety_thresholds is not None:
+            for name in ("critical_land_dist", "freeze_dist", "release_dist", "max_sep_dist"):
+                cmd.extend([f"--{name.replace('_', '-')}", f"{getattr(safety_thresholds, name):g}"])
+    if mission.task in ("circle", "circle_to_line") and mission.circle_radius is not None:
+        cmd.extend(["--circle-radius", f"{mission.circle_radius:g}"])
+    if mission.task in ("line", "circle_to_line") and mission.line_spacing is not None:
+        cmd.extend(["--line-spacing", f"{mission.line_spacing:g}"])
     if mission.require_pad_poses:
         cmd.append("--require-pad-poses")
     if mission.use_sim_time:
@@ -400,10 +429,6 @@ def build_mission_cmd(drone_ids: Sequence[int], mission: MissionConfig) -> List[
     return cmd
 
 
-def load_safety_thresholds(paths: dict[str, Path]):
+def load_safety_thresholds(paths: dict[str, Path]) -> SafetyThresholds:
     """Separation monitor thresholds from the sim config's safety_monitor section."""
-    try:
-        from .gcs_ops import SafetyThresholds
-    except ImportError:
-        from pluto_rc_interface.gcs_ops import SafetyThresholds
     return SafetyThresholds.from_config(load_yaml_safe(paths["sim_config"]).get("safety_monitor"))

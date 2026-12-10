@@ -20,12 +20,11 @@ spawn_fence_inset: 0.10   # keep pads >=10 cm inside the take-off fence (camera 
 spawn_min_sep: 0.7
 spawn_max_sep: 1.5
 safety_monitor:
-  freeze_dist: 0.5
-  freeze_pred_dist: 0.42
+  freeze_dist: 0.40
   critical_land_dist: 0.25
-  release_dist: 0.55
-  max_sep_dist: 1.5
-  max_sep_pred_dist: 1.8
+  release_dist: 0.40
+  max_sep_dist: 2.00
+  cohesion_release_dist: 1.80
 pose_source:
   wall_time_stamps: true
 drone_manager:

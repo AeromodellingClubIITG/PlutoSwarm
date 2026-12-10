@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """
-Separation monitor (doc 01 layer 4). Independent of the planner: watches the estimated positions and
-velocities of all drones and asks the mission node to freeze formation progress when any pair is, or is
-predicted `horizon` seconds ahead to be, closer than `freeze_dist`. Released when every pair is again
-farther than `release_dist` (current and predicted) for `release_hold_s`.
+Separation monitor (doc 01 layer 4). Uses estimated 3D center distances for landing, repulsion,
+and cohesion. Forecast distances are published for telemetry.
 
 Subscribes /pluto_N/filtered_odom (nav_msgs/Odometry, EKF). Publishes /swarm/safety (pluto_interfaces/SwarmSafety).
 Same code on hardware. Time: node clock (use_sim_time in simulation).
@@ -17,7 +15,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
-from std_msgs.msg import Int32MultiArray
+from std_msgs.msg import Int32MultiArray, String
 
 from pluto_interfaces.msg import SwarmSafety
 
@@ -29,17 +27,12 @@ class SafetyMonitor(Node):
         self.ids = [int(v) for v in d("drone_ids", [1, 2, 3, 4]).value]
         self.auto_discover = bool(d("auto_discover", True).value)
         self.critical_land_dist = float(d("critical_land_dist", 0.25).value)
-        self.freeze_dist = float(d("freeze_dist", 0.50).value)
-        self.release_dist = float(d("release_dist", 0.55).value)
-        # Repel when the CURRENT distance is < freeze_dist, or the distance predicted 'horizon' s ahead
-        # is < freeze_pred_dist. The prediction uses noisy velocities, so it gets a few cm of slack
-        # instead of re-triggering recovery at 0.50 m while the drones are really 0.55-0.58 m apart.
-        self.freeze_pred_dist = float(d("freeze_pred_dist", 0.42).value)
-        self.max_sep_dist = float(d("max_sep_dist", 1.50).value)
-        self.max_sep_pred_dist = float(d("max_sep_pred_dist", 1.80).value)
+        self.freeze_dist = float(d("freeze_dist", 0.40).value)
+        self.release_dist = float(d("release_dist", 0.40).value)
+        self.max_sep_dist = float(d("max_sep_dist", 2.00).value)
+        self.cohesion_release_dist = float(d("cohesion_release_dist", 1.80).value)
         self.repel_gain = float(d("repel_gain", 0.50).value)
         self.cohesion_gain = float(d("cohesion_gain", 0.30).value)
-        self.cohesion_skip_terminals = bool(d("cohesion_skip_terminals", True).value)
         self.max_safety_vel = float(d("max_safety_vel", 0.25).value)
         self.horizon = float(d("horizon", 0.3).value)
         self.release_hold = float(d("release_hold_s", 0.5).value)
@@ -56,12 +49,16 @@ class SafetyMonitor(Node):
                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
             )
         self.pub = self.create_publisher(SwarmSafety, "/swarm/safety", 10)
+        self._line_until = -math.inf
+        self._cohesion_pairs = set()
+        self.create_subscription(String, "/swarm/formation", self._on_formation, 1)
         self.freeze = False
         self._clear_since = None
         self.create_timer(1.0 / float(d("rate_hz", 30.0).value), self._tick)
         self.get_logger().info(
-            f"separation monitor: land < {self.critical_land_dist} m pred, freeze < {self.freeze_dist} m, "
-            f"release > {self.release_dist} m, cohesion > {self.max_sep_dist} m (pred > {self.max_sep_pred_dist} m)"
+            f"separation monitor: land <= {self.critical_land_dist} m, repel < {self.freeze_dist} m, "
+            f"resume >= {self.release_dist} m, cohesion starts at {self.max_sep_dist} m "
+            f"and stops at {self.cohesion_release_dist} m"
         )
 
     def _register_drone(self, i: int):
@@ -85,6 +82,9 @@ class SafetyMonitor(Node):
     def _now(self):
         return self.get_clock().now().nanoseconds * 1e-9
 
+    def _on_formation(self, msg):
+        self._line_until = self._now() + 1.0 if msg.data == "line" else -math.inf
+
     def _cb(self, i):
         def cb(m):
             p, v = m.pose.pose.position, m.twist.twist.linear
@@ -101,7 +101,8 @@ class SafetyMonitor(Node):
         dmax, dmax_pred, far_pair = -1.0, -1.0, (0, 0)
         repel_vel = {i: [0.0, 0.0] for i in live}
         cohesion_vel = {i: [0.0, 0.0] for i in live}
-        cohesion_terms = []
+        active_cohesion = set()
+        allow_cohesion = now >= self._line_until
 
         for a, b in itertools.combinations(sorted(live), 2):
             pa, va = live[a][1], live[a][2]
@@ -115,11 +116,11 @@ class SafetyMonitor(Node):
             d1 = math.sqrt(sum((dp[k] + s * dv[k]) ** 2 for k in range(3)))
             d_end = math.sqrt(sum((dp[k] + self.horizon * dv[k]) ** 2 for k in range(3)))
 
-            if min(d0, d1) < min(dmin, dpred):
+            if d0 < dmin:
                 pair = (a, b)
             dmin, dpred = min(dmin, d0), min(dpred, d1)
 
-            if max(d0, d_end) > max(dmax, dmax_pred):
+            if d0 > dmax:
                 far_pair = (a, b)
             dmax, dmax_pred = max(dmax, d0), max(dmax_pred, d_end)
 
@@ -127,55 +128,46 @@ class SafetyMonitor(Node):
             dxy = math.hypot(dp[0], dp[1])
             ux, uy = (dp[0] / dxy, dp[1] / dxy) if dxy > 1e-6 else (1.0, 0.0)
 
-            # Repulsion applies between the configured emergency and freeze thresholds.
-            d_close = min(d0, d1)
-            if (d0 < self.freeze_dist or d1 < self.freeze_pred_dist) and d1 >= self.critical_land_dist:
-                mag = min(self.max_safety_vel, self.repel_gain * (self.freeze_dist - d_close) / self.freeze_dist + 0.08)
+            if self.critical_land_dist < d0 < self.freeze_dist:
+                mag = min(self.max_safety_vel, self.repel_gain * (self.freeze_dist - d0) / self.freeze_dist + 0.08)
                 repel_vel[a][0] += ux * mag
                 repel_vel[a][1] += uy * mag
                 repel_vel[b][0] -= ux * mag
                 repel_vel[b][1] -= uy * mag
 
-            # Cohesion uses the configured current and predicted limits.
-            if d0 > self.max_sep_dist or d_end > self.max_sep_pred_dist:
-                excess = max(d0 - self.max_sep_dist, d_end - self.max_sep_pred_dist)
+            if allow_cohesion and (d0 >= self.max_sep_dist or
+                                   ((a, b) in self._cohesion_pairs and d0 > self.cohesion_release_dist)):
+                active_cohesion.add((a, b))
+                excess = d0 - self.cohesion_release_dist
                 mag = min(self.max_safety_vel, self.cohesion_gain * excess + 0.06)
-                cohesion_terms.append((a, b, ux, uy, mag))
-
-        # The two drones farthest apart are the ends of the formation (e.g. a line). They ignore
-        # cohesion: pulling them in fights the planned span and makes them drift off their slots.
-        terminals = set(far_pair) if self.cohesion_skip_terminals and far_pair[0] != far_pair[1] else set()
-        for a, b, ux, uy, mag in cohesion_terms:
-            if a not in terminals:
                 cohesion_vel[a][0] -= ux * mag
                 cohesion_vel[a][1] -= uy * mag
-            if b not in terminals:
                 cohesion_vel[b][0] += ux * mag
                 cohesion_vel[b][1] += uy * mag
+        self._cohesion_pairs = active_cohesion
 
         missing = [i for i in self.ids if i not in self.odom or not -0.05 <= now - self.odom[i][0] < self.stale_s]
         reason = ""
         emergency_land = False
-        bring_closer = dmax > self.max_sep_dist or dmax_pred > self.max_sep_pred_dist
-
-        if len(live) >= 2 and dpred < self.critical_land_dist:
+        if dmin <= self.critical_land_dist:
             emergency_land = True
             self.freeze, self._clear_since = True, None
-            reason = f"CRITICAL: pluto_{pair[0]}/pluto_{pair[1]} predicted {dpred:.3f} m < {self.critical_land_dist} m -> safe land"
+            reason = f"CRITICAL: pluto_{pair[0]}/pluto_{pair[1]} {dmin:.3f} m <= {self.critical_land_dist} m -> safe land"
             self.get_logger().error(reason, throttle_duration_sec=1.0)
         elif missing and self.ids:
             self.freeze, self._clear_since = True, None
             pair = (0, 0)
             reason = f"fused odometry unavailable or stale for {missing}"
-        elif dmin < self.freeze_dist or dpred < self.freeze_pred_dist:
+        elif dmin < self.freeze_dist:
             if not self.freeze:
                 self.get_logger().warn(f"FREEZE/REPEL: pluto_{pair[0]} - pluto_{pair[1]} distance {dmin:.3f} m "
-                                       f"(< {self.freeze_dist} m) or predicted {dpred:.3f} m (< {self.freeze_pred_dist} m)")
+                                       f"(< {self.freeze_dist} m)")
             self.freeze, self._clear_since = True, None
-            reason = f"pluto_{pair[0]}/pluto_{pair[1]} {min(dmin, dpred):.3f} m"
+            reason = f"pluto_{pair[0]}/pluto_{pair[1]} {dmin:.3f} m"
         elif self.freeze:
-            if min(dmin, dpred) > self.release_dist:
-                self._clear_since = self._clear_since or now
+            if dmin >= self.release_dist:
+                if self._clear_since is None:
+                    self._clear_since = now
                 if now - self._clear_since >= self.release_hold:
                     self.freeze = False
                     self.get_logger().info("separation restored: releasing freeze")
@@ -207,7 +199,7 @@ class SafetyMonitor(Node):
         m.max_sep_m = float(dmax if dmax >= 0.0 else -1.0)
         m.max_sep_pred_m = float(dmax_pred if dmax_pred >= 0.0 else -1.0)
         m.far_drone_a, m.far_drone_b = far_pair
-        m.bring_closer = bring_closer
+        m.bring_closer = bool(active_cohesion and not self.freeze)
         self.pub.publish(m)
 
 

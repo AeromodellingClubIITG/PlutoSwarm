@@ -10,7 +10,7 @@ from pluto_msp import protocol
 from pluto_msp.client import LinkStats
 from rclpy.time import Time
 
-from pluto_rc_interface import rc
+from pluto_rc_interface import geofence, rc
 from pluto_rc_interface.controller import PositionController, Setpoint
 from pluto_rc_interface.drone_manager import DroneManager
 from pluto_rc_interface.gcs import GroundStation
@@ -30,6 +30,7 @@ def manager_for_manual_test():
         ctrl=PositionController(),
         sp=Setpoint(x=1.5, y=1.5, z=0.9),
         state="FLYING",
+        fence=None,
         _pose_relocks=0, _fw_land_sent=False, _baro_landing=False, _land_on_reconnect=False,
         _last_vel_cmd=object(), _last_target_rx=0.5, _last_cmd_t=0.4, _tel_age=0.0,
         msp_imu=False, msp_baro=False, telemetry_only=False, sim_time=False, cmd_timeout=0.5,
@@ -39,7 +40,8 @@ def manager_for_manual_test():
     manager._now = lambda: manager.now
     manager._tel = lambda: manager.tel
     for name in ("_clear_motion_commands", "_tracking_ready", "_hold_here", "_resume_hold", "_send",
-                 "_handle_msp_interruption", "_z_blind", "_landing_range"):
+                 "_handle_msp_interruption", "_z_blind", "_landing_range", "_land_if_outside_geofence",
+                 "_start_tracked_landing"):
         setattr(manager, name, MethodType(getattr(DroneManager, name), manager))
     return manager
 
@@ -77,6 +79,23 @@ def test_manual_cannot_arm_and_link_loss_pauses_rc():
     assert manager._land_on_reconnect
     assert not manager.client.send_rc
     manager.client.set_rc.assert_not_called()
+
+
+def test_measured_geofence_breach_starts_controlled_landing():
+    manager = manager_for_manual_test()
+    manager.fence = geofence.FovGeofence(camera_xy=(0.7, 0.9))
+    manager.rcmd = rc.RcCommand()
+    manager._fly = Mock()
+    DroneManager._control(manager)
+    assert manager.state == "FLYING"
+
+    manager.pose.get = lambda: ((2.5, 0.9, 0.6), (0.0, 0.0, 0.0), 0.2, None)
+    DroneManager._control(manager)
+    assert manager.state == "LANDING"
+    assert manager._require_touchdown
+    assert manager.sp.x == 2.5
+    assert manager._last_vel_cmd is None
+    manager._fly.assert_called_with(manager.tel)
 
 
 def test_state_has_telemetry_before_camera_pose_initializes():

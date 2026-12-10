@@ -170,7 +170,7 @@ def test_proximity_recovery_rejects_paths_below_the_hard_floor():
     assert separation_recovery_targets(start, (0, 1), 0.30, 0.25, 0.40, fence) is None
 
 
-def test_mission_allows_soft_prediction_and_rejects_critical_or_missing_odometry():
+def test_mission_uses_measured_recovery_floor_and_rejects_missing_odometry():
     flying = SimpleNamespace(pose_valid=True, link_ok=True, state="FLYING")
     mission = SimpleNamespace(require_safety=True, _now=lambda: 10.0, lock=RLock(), ids=[0, 2],
                               states={0: flying, 2: flying}, state_rx={0: 10.0, 2: 10.0},
@@ -179,9 +179,11 @@ def test_mission_allows_soft_prediction_and_rejects_critical_or_missing_odometry
                              min_sep_m=0.52, min_sep_pred_m=0.49, emergency_land=False)
     assert SwarmMissionNode._stream_fault(mission, safety, 10.0) is None
     safety.min_sep_pred_m = 0.399
+    assert SwarmMissionNode._stream_fault(mission, safety, 10.0) is None
+    safety.min_sep_m = 0.399
     assert "recovery floor" in SwarmMissionNode._stream_fault(mission, safety, 10.0)
     safety.emergency_land = True
-    safety.reason = "predicted critical separation"
+    safety.reason = "critical separation"
     assert SwarmMissionNode._stream_fault(mission, safety, 10.0) == safety.reason
     safety.emergency_land = False
     safety.drone_a = safety.drone_b = 0
@@ -403,6 +405,36 @@ def test_orbit_center_hybrid_mission_is_safe_inside_arena_geofence():
     assert np.linalg.norm(seg[ii, :, :2] - seg[jj, :, :2], axis=2).max() <= 1.30
 
 
+def test_explicit_formation_geometry_reaches_requested_slots_and_is_validated():
+    fence = FovGeofence.from_yaml(GEOFENCE_YAML)
+    center = (1.5, 1.5)
+    planner = UnifiedSwarmPlanner(4, 3.0, 3.0, 0.55, arena_center=center, ceiling=3.048,
+                                  camera_fov=_arena_camera_fov(fence), max_pair_span=1.30,
+                                  wall_margin=fence.room.wall_margin, circle_radius=0.72,
+                                  line_spacing=0.70, cohesion_start=2.0)
+    pads = np.array([[1.15, 1.25, 0.60], [1.85, 1.25, 0.60],
+                     [1.15, 1.90, 0.60], [1.85, 1.90, 0.60]])
+    plan = planner.plan(task="circle_to_line", init_pos=pads, z_base=0.60, wave_amp=0.20, time_scale=2.0)
+    assert plan["safety"]["is_safe"]
+    circle = plan["traj"][:, plan["wave_start"], :2]
+    np.testing.assert_allclose(np.linalg.norm(circle - center, axis=1), 0.72)
+    line_step = plan["labels"].index("PART 2: Static Line Spatial Wave")
+    line = plan["traj"][:, line_step, :2]
+    i, j = np.triu_indices(4, 1)
+    np.testing.assert_allclose(np.sort(np.linalg.norm(line[i] - line[j], axis=1)),
+                               [0.70, 0.70, 0.70, 1.40, 1.40, 2.10])
+
+    planner.cohesion_start = 1.40
+    with pytest.raises(ValueError, match="trigger attraction"):
+        planner.formation_options("circle", center, 0.60, 0.20)
+    planner.line_spacing = 0.54
+    with pytest.raises(ValueError, match="planned separation"):
+        planner.formation_options("line", center, 0.60, 0.20)
+    planner.line_spacing = 1.50
+    with pytest.raises(ValueError, match="exceeds the flight area"):
+        planner.formation_options("line", center, 0.60, 0.20)
+
+
 @pytest.mark.parametrize("circle_duration", [15.0, 30.0])
 def test_circle_to_line_runs_existing_line_wave_before_landing(circle_duration):
     fence = FovGeofence.from_yaml(GEOFENCE_YAML)
@@ -415,6 +447,7 @@ def test_circle_to_line_runs_existing_line_wave_before_landing(circle_duration):
                         T_wave=circle_duration, time_scale=2.0)
     labels = plan["labels"]
     transition_start = labels.index("TRANSIT: Circle to Line")
+    assert plan["line_start"] == transition_start
     line_start = labels.index("PART 2: Static Line Spatial Wave")
     land_start = labels.index("PART 3: Precision Minimum-Jerk Vertical Landing")
     transition = plan["traj"][:, transition_start:line_start + 1]

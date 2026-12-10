@@ -143,6 +143,8 @@ class SimWorldCanvas(QWidget):
         self._snapshots: Dict[int, dict] = {}
         self._safety: dict = {}
         self._task = "circle"
+        self._circle_radius = None
+        self._line_spacing = None
         self._thresholds = SafetyThresholds()
         self._fence = None
         self._fence_z = 0.6
@@ -169,6 +171,9 @@ class SimWorldCanvas(QWidget):
         virtual_ids: Sequence[int],
         arena_marker_ids: Sequence[int],
         task: str,
+        *,
+        circle_radius: Optional[float] = None,
+        line_spacing: Optional[float] = None,
     ) -> None:
         self._arena_size = max(0.5, float(arena_size))
         self._arena_center = (float(arena_center[0]), float(arena_center[1]))
@@ -176,6 +181,8 @@ class SimWorldCanvas(QWidget):
         self._virtual_ids = set(int(i) for i in virtual_ids)
         self._arena_marker_ids = [int(m) for m in arena_marker_ids]
         self._task = task
+        self._circle_radius = circle_radius
+        self._line_spacing = line_spacing
         self.update()
 
     def update_state(self, snapshots: Dict[int, dict], safety: dict) -> None:
@@ -248,12 +255,17 @@ class SimWorldCanvas(QWidget):
         # Formation preview guide
         center_pt = w2s(cx, cy)
         painter.setPen(QPen(QColor("#2F363D"), 1.5, Qt.DashLine))
-        if self._task == "circle":
-            r_px = (self._arena_size * 0.28 / self._arena_size) * side_px
+        if self._task in ("circle", "circle_to_line"):
+            radius = self._circle_radius or self._arena_size * 0.28
+            r_px = radius / self._arena_size * side_px
             painter.drawEllipse(center_pt, r_px, r_px)
-        else:
-            p1 = w2s(cx - self._arena_size * 0.30, cy)
-            p2 = w2s(cx + self._arena_size * 0.30, cy)
+        if self._task in ("line", "circle_to_line"):
+            drone_count = len(self._real_ids | self._virtual_ids)
+            half_length = self._arena_size * 0.30
+            if self._line_spacing is not None:
+                half_length = max(0, drone_count - 1) * self._line_spacing / 2.0
+            p1 = w2s(cx - half_length, cy)
+            p2 = w2s(cx + half_length, cy)
             painter.drawLine(p1, p2)
 
         # Floor marker corners

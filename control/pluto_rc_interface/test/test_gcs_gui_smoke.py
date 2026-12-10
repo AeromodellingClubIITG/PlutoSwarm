@@ -54,8 +54,9 @@ def test_telemetry_safety_and_takeoff_gating(window):
     window._on_snapshot_update(snapshots({a: ("FLYING", 1.0), b: ("FLYING", 1.5)}))
     table = window._status_table
     assert table.columnCount() == len(window.STATUS_COLUMNS)
-    assert "20 ms" in table.item(0, 3).text()
-    assert "0.50 m" in table.item(0, 8).text()
+    row = next(row for row in range(table.rowCount()) if table.item(row, 0).text() == f"/pluto_{a}")
+    assert "20 ms" in table.item(row, 3).text()
+    assert "0.50 m" in table.item(row, 8).text()
 
     window._on_safety_update({"freeze": True, "min_sep_m": 0.5, "min_sep_pred_m": 0.48, "drone_a": a,
                               "drone_b": b, "reason": "", "rx": time.monotonic()})
@@ -84,12 +85,30 @@ def test_land_all_supervises_until_grounded(window):
 
 
 def test_detached_stack_start_and_stop(window, monkeypatch):
+    from pluto_rc_interface.gcs_config import load_safety_thresholds
+
+    window._task_combo.setCurrentIndex(window._task_combo.findData("circle_to_line"))
+    window._circle_radius_spin.setValue(0.72)
+    window._line_spacing_spin.setValue(0.70)
+    fields = window._safety_fields
+    fields["freeze_dist"].setValue(0.44)
+    fields["critical_land_dist"].setValue(0.45)
+    assert not window._launch_btn.isEnabled()
+    fields["critical_land_dist"].setValue(0.28)
+    fields["max_sep_dist"].setValue(2.10)
+    fields["cohesion_release_dist"].setValue(1.85)
+    assert "--circle-radius 0.72 --line-spacing 0.7" in window._cmd_preview.text()
     sleeper = [sys.executable, "-c", "import time; time.sleep(30)", "hybrid.launch.py"]
     monkeypatch.setattr(gcs_gui, "build_hybrid_launch_cmd", lambda *a, **k: sleeper)
     window._start_stack()
     assert window._stack_running()
     assert (window._run_dir / "session.json").is_file()
     assert (window._run_dir / "stack_cmd.txt").is_file()
+    thresholds = load_safety_thresholds({"sim_config": window._run_dir / "sim_config.yaml"})
+    assert thresholds == window._thresholds
+    assert (thresholds.critical_land_dist, thresholds.freeze_dist, thresholds.release_dist,
+            thresholds.max_sep_dist, thresholds.cohesion_release_dist) == (0.28, 0.44, 0.44, 2.10, 1.85)
+    assert all(not field.isEnabled() for field in fields.values())
     assert not window._launch_btn.isEnabled() and window._stop_stack_btn.isEnabled()
 
     window._on_snapshot_update(snapshots({i: ("IDLE", 0.8 * n) for n, i in enumerate(window._all_ids())}))

@@ -1,0 +1,23 @@
+safety_monitor:
+  ros__parameters:
+    drone_ids: [0, 1, 2, 3]
+    auto_discover: false
+    use_sim_time: false
+
+    # Distances are measured center-to-center in 3D, in meters.
+    critical_land_dist: 0.25    # Emergency-land at or below this distance.
+    freeze_dist: 0.40           # Pause and repel below this distance.
+    release_dist: 0.40          # Release the pause after this clearance is held.
+    release_hold_s: 0.50            #timer
+
+    # Attraction is suppressed automatically during line formation.
+    max_sep_dist: 2.00          # Start attraction at this distance.
+    cohesion_release_dist: 1.80 # Stop attraction at this distance.
+    repel_gain: 0.50            # Repulsion gain for safety monitor, in m/s per meter of separation.
+    cohesion_gain: 0.30        # Cohesio  n gain for safety monitor, in m/s per meter of separation.
+    max_safety_vel: 0.25        # Maximum horizontal correction speed in m/s.
+
+    rate_hz: 30.0
+    stale_s: 0.50               # Maximum age of a fused position sample.
+    min_z: 0.15                 # Ignore poses at or below this height in pair checks.
+    horizon: 0.30               # Forecast interval for telemetry, in seconds.

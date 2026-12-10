@@ -178,6 +178,7 @@ class DroneManager(Node):
         self._landing_deadline = None
         self._landing_min_at = 0.0
         self._baro_landed_since = None
+        self._require_touchdown = False
         self._pose_relocks = 0
         self._fw_land_sent = False
         self._land_on_reconnect = False
@@ -405,17 +406,16 @@ class DroneManager(Node):
         if not m.emergency_land:
             return
         with self._lock:
+            if self.state in self.AIRBORNE:
+                self._require_touchdown = True
             if self.state in self.TAKING_OFF:
                 self._abort_takeoff(m.reason or "unsafe swarm separation")
             elif self.state in self.AIRBORNE and self.state != "LANDING":
                 self.get_logger().error(f"Emergency safe landing triggered by SwarmSafety: {m.reason}")
-                self._clear_motion_commands()
                 if self._tracking_ready():
-                    self._landed_since = None
-                    self._fw_land_sent = False
-                    self._baro_landing = False
-                    self.state = "LANDING"
+                    self._start_tracked_landing()
                 else:
+                    self._clear_motion_commands()
                     self._land_without_pose("emergency SwarmSafety without pose")
 
     def _on_cmd_target(self, msg):
@@ -514,6 +514,7 @@ class DroneManager(Node):
             self._takeoff_pad_range = pad_range if pad_range is not None and pad_range <= 0.15 else None
             self._landing_pad_range = (self._takeoff_pad_range
                                        if telemetry is not None and telemetry.tof_mm >= 30 else None)
+            self._require_touchdown = False
             self.state = "ARMING"
             self._rc_ground(armed=True)
             self.get_logger().info("Arm requested: setting MSP AUX4 to ARM")
@@ -663,7 +664,7 @@ class DroneManager(Node):
             self._landing_min_at = now + 0.6 * max(height - self.baro_land_z, 0.0) / speed
             self._baro_landed_since = None
             return False
-        return now >= self._landing_deadline
+        return not self._require_touchdown and now >= self._landing_deadline
 
     def _baro_touchdown(self, tel):
         """Barometer touchdown for the last ~10 cm, where the ToF is unreliable."""
@@ -808,6 +809,29 @@ class DroneManager(Node):
             + f", XY hold {'on' if xy_hold else 'off'}",
             throttle_duration_sec=0.5)
 
+    def _start_tracked_landing(self):
+        self._clear_motion_commands()
+        self._hold_here()
+        self._fw_land_sent = self._baro_landing = False
+        self.state = "LANDING"
+
+    def _land_if_outside_geofence(self):
+        if self.fence is None or self.state not in self.AIRBORNE or self.state == "LANDING":
+            return
+        if not self._tracking_ready():
+            return
+        pos, _, _, _ = self.pose.get()
+        if pos is None or not all(math.isfinite(v) for v in pos):
+            return
+        x, y, z = pos
+        # A drone on its pad may start below the flight floor while climbing.
+        if self.state in self.TAKING_OFF:
+            z = max(z, self.fence.z_min)
+        if not self.fence.contains(x, y, z):
+            self.get_logger().warn(f"Geofence exceeded at ({x:+.2f}, {y:+.2f}, {pos[2]:.2f}): landing")
+            self._require_touchdown = True
+            self._start_tracked_landing()
+
     def _srv_land(self, req, res):
         with self._lock:
             if self.state in self.AIRBORNE and self.state != "LANDING" and not self._tracking_ready():
@@ -816,11 +840,7 @@ class DroneManager(Node):
                 self._land_without_pose("land requested without pose")
                 res.success, res.message = True, f"landing without pose ({self.pose_loss_action})"
             elif self.state in ("TAKEOFF", "ACQUIRING", "FLYING", "MANUAL"):
-                self._clear_motion_commands()
-                self._hold_here()
-                self._landed_since = self._tof_landed_since = self._landing_deadline = self._baro_landed_since = None
-                self._fw_land_sent = self._baro_landing = False
-                self.state = "LANDING"
+                self._start_tracked_landing()
                 res.success, res.message = True, "landing"
             elif self.state == "ARMED":
                 self._rc_ground(armed=False)
@@ -1020,6 +1040,7 @@ class DroneManager(Node):
                 self._rc_ground(armed=False)
                 self.state = "IDLE"
 
+            self._land_if_outside_geofence()
             if self.state in self.TAKING_OFF:
                 fault = self._takeoff_fault()
                 if fault is not None:

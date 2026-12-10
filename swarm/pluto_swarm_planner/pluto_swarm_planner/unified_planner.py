@@ -9,21 +9,23 @@ import numpy as np
 
 try:
     from .core.math_utils import (audit_trajectory_safety, generate_random_floor_starts, formation_extent_warnings,
-                                   orbit_center_radius, orbit_center_span_factor, min_jerk, smooth_wave_angle)
+                                   formation_circle_radius, orbit_center_radius,
+                                   orbit_center_span_factor, min_jerk, smooth_wave_angle)
     from .methods.method1_sequential import Method1SequentialSwarmPlanner
     from .methods.method2_zslice import Method2AltitudeSlicePlanner
     from .methods.method3_snake import Method3SingleFileChainPlanner
 except ImportError:
     try:
         from planner.core.math_utils import (audit_trajectory_safety, generate_random_floor_starts,
-                                              formation_extent_warnings, orbit_center_radius,
+                                              formation_extent_warnings, formation_circle_radius, orbit_center_radius,
                                               orbit_center_span_factor, min_jerk, smooth_wave_angle)
         from planner.methods.method1_sequential import Method1SequentialSwarmPlanner
         from planner.methods.method2_zslice import Method2AltitudeSlicePlanner
         from planner.methods.method3_snake import Method3SingleFileChainPlanner
     except ImportError:
         from core.math_utils import (audit_trajectory_safety, generate_random_floor_starts, formation_extent_warnings,
-                                     orbit_center_radius, orbit_center_span_factor, min_jerk, smooth_wave_angle)
+                                     formation_circle_radius, orbit_center_radius,
+                                      orbit_center_span_factor, min_jerk, smooth_wave_angle)
         from methods.method1_sequential import Method1SequentialSwarmPlanner
         from methods.method2_zslice import Method2AltitudeSlicePlanner
         from methods.method3_snake import Method3SingleFileChainPlanner
@@ -36,7 +38,7 @@ ORBIT_PHASE_CANDIDATES = 6     # ring rotations tried by orbit_center (step = sl
 class UnifiedSwarmPlanner:
     def __init__(self, num_drones=4, arena_L=3.6, arena_W=3.6, d_safe=0.40, dt=0.05,
                  arena_center=None, ceiling=None, wall_margin=0.25, ceiling_margin=0.40, camera_fov=None,
-                 max_pair_span=None):
+                 max_pair_span=None, circle_radius=None, line_spacing=None, cohesion_start=None):
         """
         arena_center: (x, y) of a walled arena/room in world coordinates. When given, formations are
             centred on it (instead of the drones' centroid) and every planned point must stay
@@ -54,6 +56,9 @@ class UnifiedSwarmPlanner:
         # Largest planned distance between any two drones (m). Keeps a circle's diameter under the
         # safety monitor's cohesion limit (minus tracking error) so cohesion never fights the orbit.
         self.max_pair_span = max_pair_span
+        self.circle_radius = circle_radius
+        self.line_spacing = line_spacing
+        self.cohesion_start = cohesion_start
         self.N = num_drones
         self.L = arena_L
         self.W = arena_W
@@ -152,6 +157,62 @@ class UnifiedSwarmPlanner:
                     slots, ["TRANSIT: Circle to Line"] * slide.shape[1] + labels[wave_start:])
         return traj, slots, ["TRANSIT: Circle to Line"] * wave_start + labels[wave_start:]
 
+    def formation_options(self, task, center, z_base, wave_amp):
+        """Size the formation and validate explicit geometry before planning a transit."""
+        wave_top = z_base + wave_amp
+        formation = {}
+        if self.fov is not None:
+            hx, hy = self.fov_half(wave_top)
+            radius_max = float(min(hx, hy))
+            if self.max_pair_span is not None:
+                radius_max = min(radius_max, self.max_pair_span / 2.0 / 0.82)   # 0.82 = safety factor applied later
+            formation["radius_max"] = radius_max
+        if task in ("line", "circle_to_line"):
+            # Use the longest centered diagonal that fits the room and camera at the top of the wave.
+            half_extents = np.array([self.L, self.W], dtype=float) / 2.0
+            if self.arena_center is not None:
+                half_extents -= self.wall_margin + np.abs(np.subtract(center, self.arena_center))
+            if self.fov is not None:
+                camera_half = np.array([hx, hy]) - np.abs(np.subtract(center, self.fov["xyz"][:2]))
+                half_extents = np.minimum(half_extents, camera_half)
+            if np.all(half_extents > 0.0):
+                formation["line_direction"] = tuple(half_extents)
+                formation["line_len_max"] = 2.0 * float(np.linalg.norm(half_extents))
+        if task in ("circle", "circle_to_line"):
+            if self.circle_radius is not None:
+                radius = self.circle_radius
+                if not np.isfinite(radius) or radius <= 0.0:
+                    raise ValueError("Circle radius must be positive and finite.")
+                if self.N > 1 and 2.0 * radius * np.sin(np.pi / self.N) < self.d_safe - 1e-9:
+                    raise ValueError(f"Circle radius is too small for {self.d_safe:.2f} m of planned separation.")
+                offsets = radius * np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]])
+                self._check_formation_envelope("Circle radius", center, wave_top, offsets)
+                formation["circle_radius"] = radius
+            if self.cohesion_start is not None and self.N > 1:
+                radius = formation_circle_radius(self.N, self.L, self.W, self.d_safe, formation)
+                chord_factor = 2.0 * np.sin(np.pi * (self.N // 2) / self.N)
+                widest_3d = chord_factor * np.hypot(radius, wave_amp)
+                if widest_3d >= self.cohesion_start:
+                    raise ValueError(f"Circle separation can reach {widest_3d:.2f} m and trigger attraction "
+                                     f"at {self.cohesion_start:.2f} m. Adjust the radius or attraction distance.")
+        if task in ("line", "circle_to_line") and self.line_spacing is not None:
+            spacing = self.line_spacing
+            if not np.isfinite(spacing) or spacing <= 0.0:
+                raise ValueError("Line spacing must be positive and finite.")
+            if self.N > 1 and spacing < self.d_safe - 1e-9:
+                raise ValueError(f"Line spacing must be at least {self.d_safe:.2f} m for the planned separation.")
+            direction = np.asarray(formation.get("line_direction", (self.L, self.W)))
+            endpoint = (self.N - 1) * spacing / 2.0 * direction / np.linalg.norm(direction)
+            self._check_formation_envelope("Line spacing", center, wave_top, np.array([-endpoint, endpoint]))
+            formation["line_spacing"] = spacing
+        return formation
+
+    def _check_formation_envelope(self, setting, center, wave_top, offsets):
+        points = np.column_stack((np.asarray(center) + offsets, np.full(len(offsets), wave_top)))
+        fits, issues = self.check_bounds(points[:, None, :])
+        if not fits:
+            raise ValueError(f"{setting} exceeds the flight area: {issues[0]}")
+
     def plan(self, method=2, task="circle", center=None, init_pos=None, sync_same_z=False, z_base=1.0,
              T_wave=15.0, wave_amp=0.20, wave_omega=1.8, circle_omega=0.4,
              time_scale=1.5):
@@ -174,24 +235,7 @@ class UnifiedSwarmPlanner:
         scale = max(0.5, float(time_scale))
 
         initial_task = "circle" if task == "circle_to_line" else task
-        formation = {}
-        if self.fov is not None:
-            hx, hy = self.fov_half(z_base + wave_amp)
-            radius_max = float(min(hx, hy))
-            if self.max_pair_span is not None:
-                radius_max = min(radius_max, self.max_pair_span / 2.0 / 0.82)   # 0.82 = safety factor applied later
-            formation["radius_max"] = radius_max
-        if task in ("line", "circle_to_line"):
-            # Use the longest centered diagonal that fits the room and camera at the top of the wave.
-            half_extents = np.array([self.L, self.W], dtype=float) / 2.0
-            if self.arena_center is not None:
-                half_extents -= self.wall_margin + np.abs(np.subtract(center, self.arena_center))
-            if self.fov is not None:
-                camera_half = np.array([hx, hy]) - np.abs(np.subtract(center, self.fov["xyz"][:2]))
-                half_extents = np.minimum(half_extents, camera_half)
-            if np.all(half_extents > 0.0):
-                formation["line_direction"] = tuple(half_extents)
-                formation["line_len_max"] = 2.0 * float(np.linalg.norm(half_extents))
+        formation = self.formation_options(task, center, z_base, wave_amp)
         span_limit = None
         if task == "orbit_center":
             # Ring radius inside the room (walls - wall_margin) and the camera view at the top of the
@@ -201,6 +245,7 @@ class UnifiedSwarmPlanner:
                 r_cap = min(r_cap, float(np.min(np.array([self.L, self.W]) / 2.0 - self.wall_margin
                                                 - np.abs(np.subtract(center, self.arena_center)))))
             if self.fov is not None:
+                hx, hy = self.fov_half(z_base + wave_amp)
                 r_cap = min(r_cap, float(np.min(np.array([hx, hy]) - 0.05
                                                 - np.abs(np.subtract(center, self.fov["xyz"][:2])))))
             if self.max_pair_span is not None:
@@ -269,11 +314,13 @@ class UnifiedSwarmPlanner:
         else:
             traj, slot_idx, labels, wave_start = run_method()
 
+        line_start = 0 if task == "line" else None
         if task == "circle_to_line":
             # Sample the exact end of the circle's deceleration envelope before
             # starting the minimum-jerk slide. Each primitive has zero endpoint
             # velocity and acceleration.
             circle_end = next(i for i, label in enumerate(labels) if label.startswith("PART 3"))
+            line_start = circle_end
             start = traj[:, circle_end].copy()
             if circle_end > wave_start:
                 t_ramp = min(2.0, T_wave / 4.0)
@@ -322,6 +369,7 @@ class UnifiedSwarmPlanner:
             "times": times,
             "labels": labels,
             "wave_start": wave_start,
+            "line_start": line_start,
             "slot_idx": slot_idx,
             "init_pos": init_pos,
             "safety": safety_report,

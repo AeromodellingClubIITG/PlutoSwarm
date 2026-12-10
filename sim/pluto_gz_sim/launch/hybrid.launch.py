@@ -74,7 +74,7 @@ def _setup(context):
                      camera_window=arg("camera_window"), managers="true", geofence=fence, alt=altitude,
                      spawn_seed=arg("spawn_seed"), mission="none", safety_monitor="false"),
             Node(package="pluto_swarm_planner", executable="safety_monitor", output="screen",
-                 parameters=[{"max_sep_dist": 1.50, **config["safety_monitor"],   # cohesion pull-in at 1.50 m (yaml may override)
+                 parameters=[{**config["safety_monitor"],
                               "drone_ids": all_ids, "auto_discover": False, "use_sim_time": use_sim_time}]),
         ]
 

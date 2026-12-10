@@ -177,7 +177,7 @@ def test_landing_timer_fallback_sets_deadline_from_height():
     clock = SimpleNamespace(now=10.0)
     manager = SimpleNamespace(_now=lambda: clock.now, _landing_deadline=None, land_speed=0.18,
                               land_timeout_margin=1.5, land_timeout_min_h=0.15, baro_land_z=0.10,
-                              _landing_min_at=0.0, _baro_landed_since=None)
+                              _landing_min_at=0.0, _baro_landed_since=None, _require_touchdown=False)
     check = DroneManager._landing_timed_out
     assert not check(manager, 0.0)                      # first tick: deadline = 10 + 0.15/0.18 + 1.5
     assert manager._landing_deadline == pytest.approx(10.0 + 0.15 / 0.18 + 1.5)
@@ -185,6 +185,8 @@ def test_landing_timer_fallback_sets_deadline_from_height():
     assert not check(manager, 0.0)
     clock.now = 12.4
     assert check(manager, 0.0)
+    manager._require_touchdown = True
+    assert not check(manager, 0.0)
 
 
 def test_barometer_touchdown_needs_low_altitude_hold_and_min_descent_time(monkeypatch):

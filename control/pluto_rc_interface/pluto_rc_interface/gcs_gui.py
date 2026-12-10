@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -179,6 +180,7 @@ class PlutoGCSWindow(QMainWindow):
         self._build_ui()
         self._populate_setup_tables()
         self._load_mission_fields()
+        self._load_safety_fields()
         self._validate_and_refresh()
 
         self._ros_bridge.camera_frame_ready.connect(self._camera_widget.set_frame)
@@ -400,6 +402,16 @@ class PlutoGCSWindow(QMainWindow):
         self._task_combo.currentIndexChanged.connect(self._on_mission_param_changed)
         f_layout.addRow("Formation:", self._task_combo)
 
+        self._circle_radius_spin = self._make_dspin(0.0, 20.0, 0.01, 2)
+        self._circle_radius_spin.setSpecialValueText("Auto")
+        self._circle_radius_spin.setToolTip("Horizontal radius. Auto uses the planner's arena and clearance settings.")
+        f_layout.addRow("Circle radius (m):", self._circle_radius_spin)
+
+        self._line_spacing_spin = self._make_dspin(0.0, 20.0, 0.01, 2)
+        self._line_spacing_spin.setSpecialValueText("Auto")
+        self._line_spacing_spin.setToolTip("Horizontal distance between adjacent line slots.")
+        f_layout.addRow("Line spacing (m):", self._line_spacing_spin)
+
         self._method_combo = QComboBox()
         self._method_combo.addItem("Method 2: Z-Slice (Default)", 2)
         self._method_combo.addItem("Method 1: Sequential", 1)
@@ -486,6 +498,26 @@ class PlutoGCSWindow(QMainWindow):
 
         top_grid.addWidget(arena_box, stretch=1)
         layout.addLayout(top_grid)
+
+        safety_box = QGroupBox("Safety monitor")
+        safety_layout = QGridLayout(safety_box)
+        self._safety_fields = {}
+        for index, (name, label) in enumerate((
+            ("critical_land_dist", "Emergency land at or below (m)"),
+            ("freeze_dist", "Repel below (m)"),
+            ("max_sep_dist", "Start attraction at (m)"),
+            ("cohesion_release_dist", "Stop attraction at (m)"),
+        )):
+            field = self._make_dspin(0.01, 20.0, 0.01, 2, self._on_safety_settings_changed)
+            field.setToolTip(name)
+            self._safety_fields[name] = field
+            row, col = divmod(index, 2)
+            safety_layout.addWidget(QLabel(label), row, 2 * col)
+            safety_layout.addWidget(field, row, 2 * col + 1)
+        self._safety_settings_msg = QLabel()
+        self._safety_settings_msg.setWordWrap(True)
+        safety_layout.addWidget(self._safety_settings_msg, 2, 0, 1, 4)
+        layout.addWidget(safety_box)
 
         # Command Preview
         cmd_box = QGroupBox("Mission command")
@@ -627,12 +659,12 @@ class PlutoGCSWindow(QMainWindow):
         layout.addWidget(v_split, stretch=1)
         return widget
 
-    def _make_dspin(self, lo: float, hi: float, step: float, decimals: int) -> QDoubleSpinBox:
+    def _make_dspin(self, lo: float, hi: float, step: float, decimals: int, on_change=None) -> QDoubleSpinBox:
         s = QDoubleSpinBox()
         s.setRange(lo, hi)
         s.setSingleStep(step)
         s.setDecimals(decimals)
-        s.valueChanged.connect(self._on_mission_param_changed)
+        s.valueChanged.connect(on_change or self._on_mission_param_changed)
         return s
 
     # --------------------------------------------------------- Setup Tab logic
@@ -823,6 +855,8 @@ class PlutoGCSWindow(QMainWindow):
             [d.aruco_id for d in self._virtual_drones],
             self._arena_markers,
             self._mission_cfg.task,
+            circle_radius=self._mission_cfg.circle_radius,
+            line_spacing=self._mission_cfg.line_spacing,
         )
         self._refresh_status_table()
         return ok
@@ -835,12 +869,15 @@ class PlutoGCSWindow(QMainWindow):
         self._launch_cfg.takeoff_altitude = self._mission_cfg.alt
 
     def _on_save_yamls(self) -> None:
-        if not self._validate_and_refresh():
-            QMessageBox.warning(self, "Invalid Configuration", "Fix configuration errors before saving YAML files.")
+        valid = self._validate_and_refresh()
+        error = self._thresholds.validation_error()
+        if not valid or error:
+            QMessageBox.warning(self, "Invalid Configuration", error or "Fix configuration errors before saving YAML files.")
             return
         self._sync_launch_cfg_from_ui()
         written = write_configured_yamls(
-            None, self._paths, self._real_drones, self._virtual_drones, self._arena_markers, self._launch_cfg
+            None, self._paths, self._real_drones, self._virtual_drones, self._arena_markers, self._launch_cfg,
+            safety_thresholds=self._thresholds, mission=self._mission_cfg,
         )
         self._terminal_widget.append_line("GCS", f"[OK] Saved YAML files: {list(written.values())}")
         QMessageBox.information(self, "Saved", "YAML configuration files updated successfully.")
@@ -851,21 +888,44 @@ class PlutoGCSWindow(QMainWindow):
             self._virtual_drones,
             self._arena_markers,
             self._launch_cfg,
-            _,
+            saved_mission,
         ) = load_initial_state(self._paths)
         self._real_count_spin.setValue(len(self._real_drones))
         self._virtual_count_spin.setValue(len(self._virtual_drones))
         self._arena_markers_edit.setText(", ".join(str(m) for m in self._arena_markers))
         self._cam_dev_edit.setText(self._launch_cfg.camera_device)
         self._seed_spin.setValue(self._launch_cfg.spawn_seed)
+        if not self._stack_running() and not self._mission_running():
+            self._thresholds = load_safety_thresholds(self._paths)
+            self._load_safety_fields()
+        if not self._mission_running():
+            self._circle_radius_spin.setValue(saved_mission.circle_radius or 0.0)
+            self._line_spacing_spin.setValue(saved_mission.line_spacing or 0.0)
         self._populate_setup_tables()
         self._validate_and_refresh()
 
     # ------------------------------------------------------- Mission Tab logic
+    def _load_safety_fields(self) -> None:
+        for name, field in self._safety_fields.items():
+            previous = field.blockSignals(True)
+            field.setValue(getattr(self._thresholds, name))
+            field.blockSignals(previous)
+        self._sim_widget.canvas.set_thresholds(self._thresholds)
+
+    def _on_safety_settings_changed(self) -> None:
+        values = {name: field.value() for name, field in self._safety_fields.items()}
+        if values["freeze_dist"] != self._thresholds.freeze_dist:
+            values["release_dist"] = values["freeze_dist"]
+        self._thresholds = replace(self._thresholds, **values)
+        self._sim_widget.canvas.set_thresholds(self._thresholds)
+        self._update_command_preview()
+        self._refresh_buttons()
+
     def _load_mission_fields(self) -> None:
         m = self._mission_cfg
         widgets = [
-            self._task_combo, self._method_combo, self._alt_spin, self._wave_alt_spin,
+            self._task_combo, self._method_combo, self._circle_radius_spin, self._line_spacing_spin,
+            self._alt_spin, self._wave_alt_spin,
             self._wave_amp_spin, self._wave_dur_spin, self._hold_dur_spin, self._time_scale_spin,
             self._center_x_spin, self._center_y_spin, self._arena_size_spin, self._ceiling_spin,
             self._d_safe_spin, self._clearance_spin, self._slack_spin, self._acquire_spin,
@@ -880,6 +940,8 @@ class PlutoGCSWindow(QMainWindow):
             idx = self._method_combo.findData(m.method)
             if idx >= 0:
                 self._method_combo.setCurrentIndex(idx)
+            self._circle_radius_spin.setValue(m.circle_radius or 0.0)
+            self._line_spacing_spin.setValue(m.line_spacing or 0.0)
             self._alt_spin.setValue(m.alt)
             self._wave_alt_spin.setValue(m.wave_alt)
             self._wave_amp_spin.setValue(m.wave_amp)
@@ -910,6 +972,8 @@ class PlutoGCSWindow(QMainWindow):
         m = self._mission_cfg
         m.task = str(self._task_combo.currentData())
         m.method = int(self._method_combo.currentData())
+        m.circle_radius = self._circle_radius_spin.value() or None
+        m.line_spacing = self._line_spacing_spin.value() or None
         m.alt = self._alt_spin.value()
         m.wave_alt = self._wave_alt_spin.value()
         m.wave_amp = self._wave_amp_spin.value()
@@ -933,6 +997,7 @@ class PlutoGCSWindow(QMainWindow):
         m.use_sim_time = self._sim_time_chk.isChecked() or len(self._real_drones) == 0
         m.wait_start = self._wait_start_chk.isChecked()
         self._update_command_preview()
+        self._refresh_buttons()
         self._sim_widget.canvas.configure(
             m.arena_size,
             (m.arena_center_x, m.arena_center_y),
@@ -940,6 +1005,8 @@ class PlutoGCSWindow(QMainWindow):
             [d.aruco_id for d in self._virtual_drones],
             self._arena_markers,
             m.task,
+            circle_radius=m.circle_radius,
+            line_spacing=m.line_spacing,
         )
 
     def _refresh_fence_overlay(self) -> None:
@@ -959,6 +1026,7 @@ class PlutoGCSWindow(QMainWindow):
             require_pad_poses=True,
         )
         self._load_mission_fields()
+        self._on_mission_param_changed()
 
     def _browse_geofence(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -971,7 +1039,7 @@ class PlutoGCSWindow(QMainWindow):
         all_ids = sorted(
             [d.aruco_id for d in self._real_drones] + [d.aruco_id for d in self._virtual_drones]
         )
-        cmd = build_mission_cmd(all_ids, self._mission_cfg)
+        cmd = build_mission_cmd(all_ids, self._mission_cfg, self._thresholds)
         self._cmd_preview.setText(" ".join(cmd))
 
     # ---------------------------------------------------- Process & Flight ops
@@ -1023,12 +1091,13 @@ class PlutoGCSWindow(QMainWindow):
         return proc
 
     def _start_stack(self) -> None:
-        if not self._validate_and_refresh() or self._stack_running():
+        if not self._validate_and_refresh() or self._stack_running() or self._thresholds.validation_error():
             return
         self._sync_launch_cfg_from_ui()
         run_dir = self._ensure_run_dir(fresh=not self._mission_running())
         gen = write_configured_yamls(
-            run_dir, self._paths, self._real_drones, self._virtual_drones, self._arena_markers, self._launch_cfg
+            run_dir, self._paths, self._real_drones, self._virtual_drones, self._arena_markers, self._launch_cfg,
+            safety_thresholds=self._thresholds, mission=self._mission_cfg,
         )
         cmd = build_hybrid_launch_cmd(gen, self._paths, self._launch_cfg, len(self._real_drones) > 0,
                                       geofence=self._mission_cfg.geofence)
@@ -1059,7 +1128,7 @@ class PlutoGCSWindow(QMainWindow):
         self._refresh_buttons()
 
     def _start_mission(self) -> None:
-        if not self._validate_and_refresh() or self._mission_running():
+        if not self._validate_and_refresh() or self._mission_running() or self._thresholds.validation_error():
             return
         if not self._stack_running():
             reply = QMessageBox.question(
@@ -1071,7 +1140,7 @@ class PlutoGCSWindow(QMainWindow):
         if self._mission is not None:
             self._on_mission_finished()
         drone_ids = self._all_ids()
-        cmd = build_mission_cmd(drone_ids, self._mission_cfg)
+        cmd = build_mission_cmd(drone_ids, self._mission_cfg, self._thresholds)
         run_dir = self._ensure_run_dir()
         (run_dir / "mission_cmd.txt").write_text(" ".join(cmd) + "\n")
         self._log("GCS", f"Starting mission: {' '.join(cmd)}")
@@ -1326,11 +1395,20 @@ class PlutoGCSWindow(QMainWindow):
     def _refresh_buttons(self) -> None:
         ok = getattr(self, "_fleet_ok", True)
         stack, mission = self._stack_running(), self._mission_running()
-        self._launch_btn.setEnabled(ok and not stack and not self._close_after_land)
+        safety_error = self._thresholds.validation_error()
+        for field in self._safety_fields.values():
+            field.setEnabled(not (stack or mission))
+        self._safety_settings_msg.setText(safety_error or (
+            "Stop the stack and mission to edit safety distances." if stack or mission
+            else "Safety distances apply on the next stack launch. Attraction is disabled in line formation."
+        ))
+        self._circle_radius_spin.setEnabled(not mission and self._mission_cfg.task in ("circle", "circle_to_line"))
+        self._line_spacing_spin.setEnabled(not mission and self._mission_cfg.task in ("line", "circle_to_line"))
+        self._launch_btn.setEnabled(ok and not safety_error and not stack and not self._close_after_land)
         self._stop_stack_btn.setEnabled(stack and self._stack_stop_deadline is None)
-        self._start_mission_btn.setEnabled(ok and not mission and not self._close_after_land)
+        self._start_mission_btn.setEnabled(ok and not safety_error and not mission and not self._close_after_land)
         self._takeoff_btn.setEnabled(mission and self._phase == "ready")
-        why_fleet = "" if ok else "Fix the fleet configuration on the Setup tab first."
+        why_fleet = safety_error or ("" if ok else "Fix the fleet configuration on the Setup tab first.")
         self._launch_btn.setToolTip(
             "Stack already running." if stack else (why_fleet or "Launch the simulation / hardware stack."))
         self._start_mission_btn.setToolTip(
@@ -1382,6 +1460,10 @@ class PlutoGCSWindow(QMainWindow):
                 self._tails[name] = LogTail(proc.log_path, from_start=True, max_backlog=32 * 1024)
                 self._log("GCS", f"Re-attached to {name} (pid {proc.pid})")
         ids = session.get("drone_ids") or []
+        if self._stack_running() and (self._run_dir / "sim_config.yaml").is_file():
+            self._thresholds = load_safety_thresholds({"sim_config": self._run_dir / "sim_config.yaml"})
+            self._load_safety_fields()
+            self._update_command_preview()
         if ids and sorted(ids) != self._all_ids():
             self._log("GCS", f"WARN: the attached run flies drones {ids}; the setup tab shows {self._all_ids()}")
             self._ros_bridge.update_drone_ids(sorted(set(ids) | set(self._all_ids())))
