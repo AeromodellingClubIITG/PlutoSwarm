@@ -214,7 +214,7 @@ class SwarmMissionNode(Node):
         plan_d_safe = self.d_safe + planning_clearance
         if hybrid_recovery:
             plan_d_safe = max(plan_d_safe, 0.55)
-        # Allow the additional 5 cm of radius while staying below the 1.50 m cohesion threshold.
+        # Keep the formation's planned span below the 1.50 m cohesion threshold.
         max_pair_span = 1.30 if hybrid_recovery else None
         self.planner = UnifiedSwarmPlanner(num_drones=self.N, d_safe=plan_d_safe, dt=self.dt, max_pair_span=max_pair_span,
                                            arena_L=arena_size, arena_W=arena_size,

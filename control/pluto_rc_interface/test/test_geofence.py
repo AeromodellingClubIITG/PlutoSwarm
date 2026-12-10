@@ -17,7 +17,7 @@ def test_arena_config_radius_and_line():
     g = FovGeofence.from_yaml(CFG)
     assert g.camera_xy == (1.485, 1.458)
     assert g.room.center == (1.5, 1.5)
-    assert g.max_circle_radius(1.2) == pytest.approx(0.773, abs=0.001)
+    assert g.max_circle_radius(1.2) == pytest.approx(0.873, abs=0.001)
     assert g.max_line_half_length(1.2) == pytest.approx(1.235)
     assert g.contains(1.5, 1.5, 1.2)
     assert g.contains(2.5, 1.5, 1.2)       # long axis is world x

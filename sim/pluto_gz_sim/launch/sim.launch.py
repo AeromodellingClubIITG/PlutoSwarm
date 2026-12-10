@@ -122,7 +122,9 @@ def _setup(context):
 
     arg = lambda key: LaunchConfiguration(key).perform(context)
     rc_share = get_package_share_directory("pluto_rc_interface") if managers else ""
-    camera_control = managers and cfg.get("pose_from") == "camera"
+    # With captured physical pads, the RunCam owns the ceiling stream and
+    # Gazebo ground truth supplies poses for any virtual drones.
+    camera_control = managers and not hybrid_pads and cfg.get("pose_from") == "camera"
     use_tof = camera_control and arg("tof_height") == "true"
     firmware_tof = arg("tof_firmware") == "true"
     if firmware_tof and (not use_tof or backend != "magis_sitl"):
@@ -414,10 +416,9 @@ def _setup(context):
             ps["use_sim_time"] = not ps.get("wall_time_stamps", False) and float(ps.get("latency_s", 0.0)) > 0.0
             # pose_from: camera -> the ceiling-camera ArUco estimator publishes /pluto_N/pose (what the drone
             # manager flies on); ground truth then goes to /pluto_N/gt_pose for evaluation only.
-            camera_pose = cfg.get("pose_from", "ground_truth") == "camera"
             spawn_actions.append(Node(package="pluto_gz_sim", executable="gt_pose_source.py", namespace=name,
                                       name="gt_pose_source", output="screen", parameters=[ps],
-                                      remappings=[("pose", "gt_pose")] if camera_pose else []))
+                                      remappings=[("pose", "gt_pose")] if camera_control else []))
             dm = {"drone_id": n, "host": "127.0.0.1", "port": proxy_base + n if use_wifi else msp_port,
                   "geofence_file": fence_path}
             dm.update(cfg.get("drone_manager", {}))
@@ -439,7 +440,7 @@ def _setup(context):
             params = [ekf_file, gain_file, dm] if camera_control else [dm]
             if not camera_control and gain_override:
                 params.insert(0, gain_file)
-            remaps = [("pose", "camera_pose")] if camera_pose else []
+            remaps = [("pose", "camera_pose")] if camera_control else []
             spawn_actions.append(Node(package="pluto_rc_interface", executable="drone_manager", namespace=name,
                                       name="drone_manager", output="screen", parameters=params, remappings=remaps))
 

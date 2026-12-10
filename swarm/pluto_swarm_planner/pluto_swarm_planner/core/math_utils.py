@@ -48,7 +48,7 @@ def line_spacing(num_drones, arena_L=3.6, d_safe=0.40, usable_margin=0.60):
 def formation_circle_radius(num_drones, arena_L, arena_W, d_safe, formation=None):
     """Circle radius; formation['radius_max'] (e.g. camera field of view) caps it with an extra safety factor,
     but never below the radius that keeps neighbours >= 1.2 * d_safe apart."""
-    r = circle_radius(num_drones, arena_L, arena_W, d_safe) + 0.05
+    r = circle_radius(num_drones, arena_L, arena_W, d_safe) + 0.10
     if formation and formation.get("radius_max") is not None:
         min_r = (d_safe * 1.20) / (2.0 * np.sin(np.pi / max(2, num_drones)))
         safe_rmax = float(formation["radius_max"]) * 0.82

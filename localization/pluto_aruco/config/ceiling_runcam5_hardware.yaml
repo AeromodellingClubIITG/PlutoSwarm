@@ -2,7 +2,8 @@ aruco_pose_estimator:
   ros__parameters:
     image_topic: /ceiling_camera/image
     dictionary: DICT_4X4_50
-    marker_ids: [0, 1, 2, 3]   # drone ArUco IDs = drone IDs in hardware_4_drones.yaml
+    marker_ids:
+    - 2
     auto_discover_markers: false
     boundary_bounds:
     - 0.0

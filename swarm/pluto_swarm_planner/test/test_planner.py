@@ -1,5 +1,6 @@
 import numpy as np
 import math
+from pathlib import Path
 from threading import RLock
 from types import SimpleNamespace
 import pytest
@@ -11,6 +12,8 @@ from pluto_swarm_planner.core.math_utils import (min_jerk, separation_recovery_t
                                                get_formation_slots, orbit_center_radius)
 from pluto_swarm_planner.unified_planner import UnifiedSwarmPlanner
 from pluto_swarm_planner.swarm_mission_node import SwarmMissionNode
+
+GEOFENCE_YAML = Path(__file__).resolve().parents[3] / "control" / "pluto_rc_interface" / "config" / "geofence_arena.yaml"
 
 
 def test_hybrid_preflight_requires_fresh_separated_pads():
@@ -281,8 +284,7 @@ def test_peak_tracking_error_ignores_landing_phase():
 
 
 def test_recovery_spreads_a_line_when_pair_only_retreat_squeezes_neighbours():
-    fence = FovGeofence.from_yaml(str(__import__("pathlib").Path(__file__).resolve().parents[2]
-                                      / "pluto_rc_interface" / "config" / "geofence_arena.yaml"))
+    fence = FovGeofence.from_yaml(GEOFENCE_YAML)
     start = np.array([[0.9, 1.5, 0.6], [1.4, 1.5, 0.6], [1.9, 1.5, 0.6], [2.5, 1.5, 0.6]])
     targets = separation_recovery_targets(start, (1, 2), 0.55, 0.25, 0.55, fence)
     assert targets is not None
@@ -293,8 +295,7 @@ def test_recovery_spreads_a_line_when_pair_only_retreat_squeezes_neighbours():
 
 
 def test_method2_z_slices_stay_inside_camera_fov():
-    fence = FovGeofence.from_yaml(str(__import__("pathlib").Path(__file__).resolve().parents[2]
-                                      / "pluto_rc_interface" / "config" / "geofence_arena.yaml"))
+    fence = FovGeofence.from_yaml(GEOFENCE_YAML)
     wide = math.tan(math.radians(fence.hfov_deg) / 2) * fence.shrink
     narrow = math.tan(math.radians(fence.vfov_deg) / 2) * fence.shrink
     tx, ty = (wide, narrow) if fence.long_axis == "x" else (narrow, wide)
@@ -325,16 +326,32 @@ def test_method2_z_slices_stay_inside_camera_fov():
     assert fence.audit(plan["traj"], plan["labels"])[0]
 
 
-GEOFENCE_YAML = str(__import__("pathlib").Path(__file__).resolve().parents[2]
-                    / "pluto_rc_interface" / "config" / "geofence_arena.yaml")
-
-
 def _arena_camera_fov(fence):
     wide = math.tan(math.radians(fence.hfov_deg) / 2) * fence.shrink
     narrow = math.tan(math.radians(fence.vfov_deg) / 2) * fence.shrink
     tx, ty = (wide, narrow) if fence.long_axis == "x" else (narrow, wide)
     return dict(xyz=(*fence.camera_xy, fence.camera_height), tan_half_x=tx, tan_half_y=ty,
                 marker_height=fence.marker_height, margin=fence.margin)
+
+
+def test_three_drone_circle_wave_fits_hybrid_safety_limits():
+    fence = FovGeofence.from_yaml(GEOFENCE_YAML)
+    center = (1.5, 1.5)
+    planner = UnifiedSwarmPlanner(3, 3.0, 3.0, 0.55, arena_center=center, ceiling=3.048,
+                                  camera_fov=_arena_camera_fov(fence), max_pair_span=1.30,
+                                  wall_margin=fence.room.wall_margin)
+    starts = np.array([[1.0730, 2.2489, 0.6456], [1.0885, 1.2570, 0.5603], [2.1911, 1.3365, 0.3546]])
+    plan = planner.plan(task="circle", init_pos=starts, z_base=0.60, T_wave=34.0, time_scale=2.0)
+    assert plan["safety"]["is_safe"], plan["safety"]
+    assert fence.audit(plan["traj"], plan["labels"])[0]
+
+    orbit = plan["traj"][:, np.array(plan["labels"]) == "PART 2: Orbiting Circle Wave Formation"]
+    radii = np.linalg.norm(orbit[:, :, :2] - center, axis=2)
+    np.testing.assert_allclose(radii, 0.55 * 1.5 / math.sqrt(3) + 0.10)
+    ii, jj = np.triu_indices(3, k=1)
+    gaps = np.linalg.norm(orbit[ii] - orbit[jj], axis=2)
+    assert gaps.min() >= 0.55
+    assert gaps.max() <= 1.30
 
 
 def test_orbit_center_slots():
@@ -388,10 +405,7 @@ def test_orbit_center_hybrid_mission_is_safe_inside_arena_geofence():
 
 @pytest.mark.parametrize("circle_duration", [15.0, 30.0])
 def test_circle_to_line_runs_existing_line_wave_before_landing(circle_duration):
-    from pathlib import Path
-
-    fence = FovGeofence.from_yaml(str(Path(__file__).resolve().parents[3] / "control" /
-                                      "pluto_rc_interface" / "config" / "geofence_arena.yaml"))
+    fence = FovGeofence.from_yaml(GEOFENCE_YAML)
     planner = UnifiedSwarmPlanner(4, 3.0, 3.0, 0.55, arena_center=(1.5, 1.5), ceiling=3.048,
                                   camera_fov=_arena_camera_fov(fence), max_pair_span=1.30,
                                   wall_margin=fence.room.wall_margin)
