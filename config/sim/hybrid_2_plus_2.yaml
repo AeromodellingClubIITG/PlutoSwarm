@@ -12,8 +12,8 @@ spawn_area:
 - 2.4
 - 2.4
 spawn_fence_inset: 0.03
-spawn_min_sep: 0.7
-spawn_max_sep: 1.5
+spawn_min_sep: 0.4
+spawn_max_sep: 2.0
 safety_monitor:
   freeze_dist: 0.40
   critical_land_dist: 0.25

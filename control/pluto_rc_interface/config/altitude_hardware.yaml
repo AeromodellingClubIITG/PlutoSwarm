@@ -25,14 +25,17 @@
     takeoff_altitude: 0.60
     takeoff_speed: 0.22
     land_speed: 0.18
-    gains.kp_xy: 1.20  # sweet spot from 04:45:15 (7.9 cm XY RMS)
+    # Retained after 20261212-190741 mission 001. Higher XY gains were sensitive to delay.
+    gains.kp_xy: 1.15  # was 1.20 (7.9 cm XY RMS at 04:45:15)
     gains.kv_xy: 2.40
-    gains.ki_xy: 0.18
+    gains.ki_xy: 0.21  # was 0.18
     gains.v_max_xy: 0.35
     gains.tilt_max_deg: 8.0
-    gains.kp_z: 1.20 #was 1.60 1.2 from sid 
+    # Offline candidate from 20261212-193431 mission 001. Pending flight validation.
+    # Reduce wave overshoot at the cost of slightly slower transit correction.
+    gains.kp_z: 0.85  # was 0.90 (earlier 1.00, 1.20, 1.60)
     gains.ki_z: 0.18 # was 0.30
-    gains.ff_z: 0.85 # was 1.00
+    gains.ff_z: 0.75  # was 0.85 (earlier 0.90, 0.85, 1.00)
     gains.v_max_up: 0.40 # was0.45
     gains.v_max_down: 0.35 # was0.40
     ekf.accel_noise: 0.25

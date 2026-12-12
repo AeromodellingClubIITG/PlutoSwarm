@@ -15,11 +15,11 @@ spawn_fence_inset: 0.03
 spawn_min_sep: 0.7
 spawn_max_sep: 1.5
 safety_monitor:
-  freeze_dist: 0.40
+  freeze_dist: 0.4
   critical_land_dist: 0.25
-  release_dist: 0.40
-  max_sep_dist: 2.00
-  cohesion_release_dist: 1.80
+  release_dist: 0.4
+  max_sep_dist: 2.0
+  cohesion_release_dist: 1.8
 pose_source:
   wall_time_stamps: true
 drone_manager:
@@ -40,3 +40,4 @@ aruco_markers:
   plate_size: 0.12
 camera_pose:
   ground_calibration_frames: 0
+mission_geometry: {}
