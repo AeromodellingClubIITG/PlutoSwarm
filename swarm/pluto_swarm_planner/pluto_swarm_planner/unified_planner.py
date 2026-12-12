@@ -12,7 +12,7 @@ try:
                                    formation_circle_radius, orbit_center_radius,
                                    orbit_center_span_factor, min_jerk, smooth_wave_angle)
     from .methods.method1_sequential import Method1SequentialSwarmPlanner
-    from .methods.method2_zslice import Method2AltitudeSlicePlanner
+    from .methods.method2_zslice import Method2AltitudeSlicePlanner, PREFERRED_CAMERA_SLICE_SPAN_M
     from .methods.method3_snake import Method3SingleFileChainPlanner
 except ImportError:
     try:
@@ -20,14 +20,14 @@ except ImportError:
                                               formation_extent_warnings, formation_circle_radius, orbit_center_radius,
                                               orbit_center_span_factor, min_jerk, smooth_wave_angle)
         from planner.methods.method1_sequential import Method1SequentialSwarmPlanner
-        from planner.methods.method2_zslice import Method2AltitudeSlicePlanner
+        from planner.methods.method2_zslice import Method2AltitudeSlicePlanner, PREFERRED_CAMERA_SLICE_SPAN_M
         from planner.methods.method3_snake import Method3SingleFileChainPlanner
     except ImportError:
         from core.math_utils import (audit_trajectory_safety, generate_random_floor_starts, formation_extent_warnings,
                                      formation_circle_radius, orbit_center_radius,
                                       orbit_center_span_factor, min_jerk, smooth_wave_angle)
         from methods.method1_sequential import Method1SequentialSwarmPlanner
-        from methods.method2_zslice import Method2AltitudeSlicePlanner
+        from methods.method2_zslice import Method2AltitudeSlicePlanner, PREFERRED_CAMERA_SLICE_SPAN_M
         from methods.method3_snake import Method3SingleFileChainPlanner
 
 
@@ -51,7 +51,7 @@ class UnifiedSwarmPlanner:
             marker_height (marker above base_link), margin (marker centre to view edge, m).
             When given: every planned point must stay inside the view at its height minus margin (checked),
             formations are sized to fit at the highest wave point, lines follow the usable diagonal,
-            Z-slice layers stay at or below the start (hover) height, Method 1 detours stay inside.
+            Z-slice altitudes and Method 1 detours account for the camera view.
         """
         # Largest planned distance between any two drones (m). Keeps a circle's diameter under the
         # safety monitor's cohesion limit (minus tracking error) so cohesion never fights the orbit.
@@ -125,7 +125,8 @@ class UnifiedSwarmPlanner:
         z_min, z_max = 0.55, 1.85
         if self.fov is not None:
             z_mid = float(np.mean(starts[:, 2]))
-            z_min, z_max = max(0.65, z_mid - 0.30), min(1.35, z_mid + 0.30)
+            z_min = max(0.65, z_mid - 0.30)
+            z_max = min(1.35, max(z_mid + 0.30, z_min + PREFERRED_CAMERA_SLICE_SPAN_M))
         elif self.ceiling is not None:
             z_max = min(z_max, self.ceiling - self.ceiling_margin)
         return z_min, z_max

@@ -16,6 +16,9 @@ except ImportError:
                                    orbit_center_params, orbit_center_point)
 
 
+PREFERRED_CAMERA_SLICE_SPAN_M = 0.45
+
+
 class Method2AltitudeSlicePlanner:
     def __init__(self, num_drones=4, arena_L=3.6, arena_W=3.6, d_safe=0.40, dt=0.05):
         self.N = num_drones
@@ -62,11 +65,10 @@ class Method2AltitudeSlicePlanner:
         - If every drone can get its own layer with >= d_safe vertical gap (N <= max_layers, e.g. 4 drones
           in 0.55..1.85 m), each drone keeps a dedicated slice, assigning lower slices to edge drones when
           self.region shrinks with height.
-        - Otherwise (the old code shrank the gap to (z_max - z_min)/(N-1), ~14 cm at N=10), layers stay
-          >= d_safe apart and drones SHARE a layer only if their simultaneous straight-line slides never
-          come within 1.15 * d_safe in XY (greedy graph colouring of the slide-conflict graph).
-        - If more layers are needed than fit, falls back to evenly spaced layers (gap < d_safe; the
-          trajectory audit still decides whether the plan is flown).
+        - Otherwise build layers by colouring the slide-conflict graph. Drones whose simultaneous slides
+          come within 1.15 * d_safe in XY get different layers.
+        - Camera-based plans prefer at least two visible levels when the altitude band permits it.
+          The 3D trajectory audit checks the result, including any layer spacing below d_safe.
         """
         max_layers = max(1, int(np.floor((z_max - z_min) / self.d_safe + 1e-9)) + 1)
         if self.N <= max_layers:
@@ -106,8 +108,11 @@ class Method2AltitudeSlicePlanner:
                 c += 1
             colour[i] = c
         n_colours = int(colour.max()) + 1
-        # Use all layers that fit; if colouring needs more, the gap drops below d_safe (audit decides).
-        n_layers = max(n_colours, max_layers)
+        # Show two levels when the camera band allows it, even if the XY routes can all share one.
+        # The full 3D audit checks layouts whose vertical gap alone is below d_safe.
+        visible_layers = 2 if (self.region is not None
+                               and z_max - z_min >= PREFERRED_CAMERA_SLICE_SPAN_M - 1e-9) else 1
+        n_layers = max(n_colours, max_layers, visible_layers)
         levels = np.linspace(z_min, z_max, n_layers)
         # Colour c owns the disjoint layer set {c, c + n_colours, c + 2*n_colours, ...}; its drones are
         # spread over that set so spare layers are used. Different colours never share a layer.

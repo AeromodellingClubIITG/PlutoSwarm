@@ -34,10 +34,13 @@ def test_hybrid_preflight_requires_fresh_separated_pads():
     node.poses[3] = (1.20, 1.90, 0.03)
     assert "pluto_2 and pluto_3 pads are closer" in SwarmMissionNode._pad_fault(node)
     node.poses[3] = (1.85, 1.90, 0.03)
-    node.poses[1] = (2.44, 1.25, 0.03)
+    node.poses[0] = (0.50, 1.25, 0.0)
+    node.poses[1] = (2.43, 1.25, 0.03)
     assert SwarmMissionNode._pad_fault(node) is None
-    node.poses[1] = (2.66, 1.25, 0.03)
-    assert "pluto_0 and pluto_1 pads are 1.51 m apart (limit 1.50 m)" in SwarmMissionNode._pad_fault(node)
+    node.poses[1] = (2.50, 1.25, 0.03)
+    assert SwarmMissionNode._pad_fault(node) is None
+    node.poses[1] = (2.53, 1.25, 0.03)
+    assert "pluto_0 and pluto_1 pads are 2.03 m apart (limit 2.00 m)" in SwarmMissionNode._pad_fault(node)
 
 
 def test_hybrid_takeoff_requests_landing_when_virtual_odometry_freezes():
@@ -446,6 +449,8 @@ def test_circle_to_line_runs_existing_line_wave_before_landing(circle_duration):
     plan = planner.plan(task="circle_to_line", init_pos=starts, z_base=0.60,
                         T_wave=circle_duration, time_scale=2.0)
     labels = plan["labels"]
+    slide_start = next(i for i, label in enumerate(labels) if label.startswith("PART 1B"))
+    np.testing.assert_allclose(np.unique(plan["traj"][:, slide_start, 2]), [0.65, 1.10])
     transition_start = labels.index("TRANSIT: Circle to Line")
     assert plan["line_start"] == transition_start
     line_start = labels.index("PART 2: Static Line Spatial Wave")

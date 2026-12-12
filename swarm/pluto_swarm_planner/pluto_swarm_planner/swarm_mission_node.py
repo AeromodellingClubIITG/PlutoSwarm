@@ -49,6 +49,9 @@ except ImportError:
     from pluto_swarm_planner.unified_planner import UnifiedSwarmPlanner
 
 
+MAX_TAKEOFF_PAD_SPAN_M = 2.0
+
+
 def _discover_drones(timeout_s=15.0, settle_s=1.5):
     """Wait for /ceiling_camera/detected_drones and return sorted discovered drone IDs."""
     disc_node = rclpy.create_node("swarm_drone_discovery")
@@ -504,9 +507,9 @@ class SwarmMissionNode(Node):
             distance = math.dist(p[:2], q[:2])
             if distance < self.d_safe:
                 return f"pluto_{a} and pluto_{b} pads are closer than {self.d_safe:g} m"
-            # Limit the span of the physical takeoff layout.
-            if distance > 1.50:
-                return (f"pluto_{a} and pluto_{b} pads are {distance:.2f} m apart (limit 1.50 m). "
+            if distance > MAX_TAKEOFF_PAD_SPAN_M:
+                return (f"pluto_{a} and pluto_{b} pads are {distance:.2f} m apart "
+                        f"(limit {MAX_TAKEOFF_PAD_SPAN_M:.2f} m). "
                         "Move the physical pads closer to the arena centre and relaunch")
         safety, received = self.safety
         if self.require_safety:

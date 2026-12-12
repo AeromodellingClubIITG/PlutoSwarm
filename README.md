@@ -166,7 +166,7 @@ ros2 run pluto_swarm_planner swarm_mission_node \
    - With `--require-pad-poses`, each drone also needs:
      - a fresh filtered pad pose (< 0.5 s old, |z| ≤ 0.15 m);
      - a take-off point inside the camera/room geofence;
-     - pads between `d_safe` and 1.50 m apart from every other pad.
+     - pads between `d_safe` and 2.00 m apart from every other pad.
    - With `--require-safety`, the separation monitor must be publishing and must not be frozen.
 2. **Phase 1, take-off**
    - Take-off is aborted and the drone lands on tracking loss, telemetry loss, a swarm emergency, or more than 0.40 m horizontal drift from the pad.

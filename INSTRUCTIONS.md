@@ -156,7 +156,7 @@ The camera sees less floor area the higher a drone flies. The geofence
 [`control/pluto_rc_interface/config/geofence_arena.yaml`](control/pluto_rc_interface/config/geofence_arena.yaml)
 limits every drone to the volume where it stays inside the camera view, with margins from the walls (0.25 m) and the ceiling (0.40 m).
 The highest allowed altitude is 1.85 m.
-Place the drones' pads inside the take-off fence, and no more than 1.50 m from each other.
+Place the drones' pads inside the take-off fence, and no more than 2.00 m from each other.
 
 ---
 
@@ -363,7 +363,7 @@ All values are in SI units: metres, seconds, degrees, milliseconds. `t_s` is the
 **Before flight**
 - Fresh batteries in every drone.
 - Propellers checked.
-- Pads inside the take-off fence and no more than 1.5 m apart.
+- Pads inside the take-off fence and no more than 2.00 m apart.
 - All four floor markers visible to the camera.
 - Nobody inside the arena.
 - Run the telemetry check (section 4) after any firmware or network change.
